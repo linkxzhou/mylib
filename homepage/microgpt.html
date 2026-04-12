@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>microGPT — 浏览器中的迷你语言模型</title>
+<style>
+/* ===== 设计令牌 ===== */
+:root {
+  --bg: #0a0a0f; --surface: #12121a; --surface2: #1a1a26;
+  --border: #2a2a3a; --text: #e0e0e8; --text-dim: #7a7a8e;
+  --accent: #00e5a0; --accent-dim: rgba(0,229,160,0.15);
+  --loss-high: #ff4466; --loss-mid: #ffaa33; --loss-low: #00e5a0;
+  --mono: 'JetBrains Mono', monospace; --sans: 'Space Grotesk', sans-serif;
+  --rad: 4px; --bdr: 1px solid var(--border);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:var(--mono); min-height:100vh; overflow-x:hidden; }
+.grain {
+  position:fixed; inset:0; z-index:9999; pointer-events:none; opacity:0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+header { padding:1.5rem 2rem 1rem; border-bottom:var(--bdr); display:flex; align-items:baseline; gap:1.5rem; flex-wrap:wrap; }
+header h1 { font-family:var(--sans); font-size:1.6rem; font-weight:700; color:var(--accent); letter-spacing:-0.03em; }
+header .tag { font-size:0.7rem; color:var(--text-dim); background:var(--surface2); padding:0.25rem 0.6rem; border-radius:3px; border:var(--bdr); }
+.container { max-width:1200px; margin:0 auto; padding:1.5rem 2rem 3rem; display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+@media (max-width:800px) { .container { grid-template-columns:1fr; } }
+.dataset-tabs { max-width:1200px; margin:0 auto; padding:1rem 2rem 0; display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; }
+.dataset-tabs .tabs-label { font-size:0.65rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.08em; margin-right:0.5rem; padding:0.45rem 0; }
+.dataset-select {
+  font-family:var(--mono); font-size:0.8rem; font-weight:500;
+  padding:0.45rem 2rem 0.45rem 0.7rem; border-radius:var(--rad); cursor:pointer;
+  border:var(--bdr); background:var(--surface2); color:var(--accent);
+  appearance:none; outline:none; transition:all 0.15s;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237a7a8e'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 0.6rem center;
+}
+.dataset-select:hover, .dataset-select:focus { border-color:var(--accent); }
+.tab-status { margin-left:auto; font-size:0.68rem; color:var(--text-dim); display:flex; align-items:center; gap:0.4rem; }
+.card { background:var(--surface); border:var(--bdr); border-radius:6px; overflow:hidden; }
+.card-head {
+  padding:0.75rem 1rem; border-bottom:var(--bdr);
+  font-family:var(--sans); font-weight:600; font-size:0.85rem;
+  color:var(--text-dim); text-transform:uppercase; letter-spacing:0.08em;
+  display:flex; align-items:center; gap:0.5rem;
+}
+.card-head .dot { width:6px; height:6px; border-radius:50%; background:var(--accent); animation:pulse 2s infinite; }
+.card-body { padding:1rem; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+.config-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; }
+.config-item { display:flex; flex-direction:column; gap:0.2rem; }
+.config-item label { font-size:0.65rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.05em; }
+.config-item input, .config-item textarea {
+  background:var(--bg); border:var(--bdr); color:var(--text);
+  font-family:var(--mono); font-size:0.8rem; padding:0.4rem 0.5rem;
+  border-radius:3px; outline:none; transition:border-color 0.2s;
+}
+.config-item textarea { padding:0.5rem; resize:vertical; min-height:180px; line-height:1.6; }
+.config-item input:focus, .config-item textarea:focus { border-color:var(--accent); }
+.config-full { grid-column:1/-1; }
+.dataset-info {
+  grid-column:1/-1; background:var(--surface2); border:var(--bdr);
+  border-radius:var(--rad); padding:0.6rem 0.8rem; font-size:0.7rem; color:var(--text-dim);
+  display:flex; gap:1rem; flex-wrap:wrap; align-items:center;
+}
+.dataset-info .info-item { display:flex; gap:0.3rem; align-items:center; }
+.dataset-info .info-val { color:var(--accent); font-weight:600; }
+.upload-zone {
+  grid-column:1/-1; border:2px dashed var(--border); border-radius:6px;
+  padding:1.5rem; text-align:center; cursor:pointer; transition:all 0.2s;
+  color:var(--text-dim); font-size:0.8rem;
+}
+.upload-zone:hover { border-color:var(--accent); color:var(--text); }
+.upload-zone.dragover { border-color:var(--accent); background:var(--accent-dim); }
+.upload-zone input { display:none; }
+.upload-zone .upload-icon { font-size:2rem; margin-bottom:0.5rem; }
+.upload-zone .upload-hint { font-size:0.65rem; margin-top:0.3rem; color:var(--text-dim); }
+.btn { font-family:var(--mono); font-size:0.8rem; font-weight:500; padding:0.6rem 1.5rem; border:none; border-radius:var(--rad); cursor:pointer; transition:all 0.15s; margin-top:0.5rem; }
+.btn-primary { background:var(--accent); color:var(--bg); }
+.btn-primary:hover { filter:brightness(1.15); }
+.btn-primary:disabled { opacity:0.4; cursor:not-allowed; filter:none; }
+.btn-stop { background:var(--loss-high); color:#fff; margin-left:0.5rem; }
+
+.stats-row { display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:0.75rem; }
+.stat { flex:1; min-width:80px; background:var(--bg); border:var(--bdr); border-radius:var(--rad); padding:0.5rem 0.7rem; text-align:center; }
+.stat-val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+.stat-label { font-size:0.6rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.06em; margin-top:0.15rem; }
+#lossCanvas { width:100%; height:200px; display:block; }
+.progress-bar.progress-bar { height:3px; background:var(--bg); border-radius:2px; overflow:hidden; margin-top:0.5rem; }
+.progress-fill { height:100%; background:var(--accent); width:0%; transition:width 0.1s; border-radius:2px; }
+
+#logOutput {
+  background:var(--bg); border:var(--bdr); border-radius:var(--rad);
+  padding:0.6rem; font-size:0.7rem; line-height:1.5;
+  max-height:220px; overflow-y:auto; color:var(--text-dim);
+  white-space:pre-wrap; word-break:break-all;
+}
+#logOutput .loss-good { color:var(--loss-low); }
+#logOutput .loss-ok { color:var(--loss-mid); }
+#logOutput .loss-bad { color:var(--loss-high); }
+#logOutput .sample-line { color:var(--accent); }
+#logOutput .info { color:#6688cc; }
+
+.samples-grid { display:flex; flex-wrap:wrap; gap:0.4rem; }
+.sample-tag {
+  background:var(--accent-dim); border:1px solid rgba(0,229,160,0.25);
+  color:var(--accent); font-size:0.8rem; padding:0.3rem 0.6rem;
+  border-radius:3px; animation:fadeIn 0.3s ease; line-height:1.5;
+  max-width:100%; word-break:break-word;
+}
+@keyframes fadeIn { from{opacity:0;transform:translateY(4px);} to{opacity:1;transform:none;} }
+.infer-section { display:none; }
+.infer-section.visible { display:block; }
+.infer-input-row { display:flex; gap:0.5rem; align-items:stretch; margin-bottom:0.75rem; }
+.infer-input-row input {
+  flex:1; background:var(--bg); border:var(--bdr); color:var(--text);
+  font-size:1rem; padding:0.5rem 0.7rem; border-radius:var(--rad); font-family:var(--mono); outline:none;
+}
+.infer-input-row input:focus { border-color:var(--accent); }
+.infer-input-row input::placeholder { color:var(--text-dim); font-size:0.8rem; }
+.story-display {
+  background:var(--bg); border:var(--bdr); border-radius:6px;
+  padding:1.2rem; min-height:80px; font-size:1.1rem; line-height:1.9; word-break:break-word;
+}
+.story-display .tok-gen { animation:tokenPop 0.35s cubic-bezier(0.34,1.56,0.64,1); display:inline-block; }
+.story-display .tok-cursor { display:inline-block; width:2px; height:1.2em; background:var(--accent); vertical-align:text-bottom; margin-left:1px; animation:blink 0.8s step-end infinite; }
+@keyframes tokenPop { 0%{opacity:0;transform:scale(0.3) translateY(8px);} 100%{opacity:1;transform:scale(1) translateY(0);} }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+
+.prob-bar-container { margin-top:1rem; }
+.prob-bar-title { font-size:0.65rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.4rem; }
+.prob-row { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.25rem; font-size:0.8rem; height:1.6rem; }
+.prob-token { width:5rem; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:0.75rem; }
+.prob-track { flex:1; height:6px; background:var(--surface2); border-radius:3px; overflow:hidden; }
+.prob-fill { height:100%; border-radius:3px; transition:width 0.3s; }
+.prob-pct { width:3.5rem; text-align:right; font-size:0.7rem; color:var(--text-dim); }
+.prob-chosen .prob-token, .prob-chosen .prob-pct { color:var(--accent); font-weight:700; }
+.prob-chosen .prob-fill { background:var(--accent) !important; }
+.vocab-hint {
+  margin-bottom:0.75rem; padding:0.5rem 0.7rem; background:var(--surface2);
+  border-radius:var(--rad); font-size:0.75rem; color:var(--text-dim); line-height:2;
+}
+.vocab-hint strong { color:var(--text); }
+.vocab-hint .token-list { font-size:0.85rem; line-height:1.8; word-break:break-word; }
+.vocab-expand { color:var(--accent); text-decoration:none; font-weight:500; cursor:pointer; }
+.vocab-expand:hover { text-decoration:underline; }
+.infer-step-label { font-size:0.7rem; color:var(--text-dim); margin-top:0.5rem; text-align:center; letter-spacing:0.04em; }
+.mode-badge {
+  display:inline-block; font-size:0.6rem; padding:0.15rem 0.45rem;
+  border-radius:3px; border:1px solid #ff66aa; margin-left:0.4rem;
+  text-transform:uppercase; letter-spacing:0.06em;
+  color:#ff66aa; background:rgba(255,102,170,0.1);
+}
+/* ===== 页面级 Tab 切换 ===== */
+.page-tabs {
+  max-width:1200px; margin:0 auto; padding:1rem 2rem 0;
+  display:flex; gap:0.5rem; border-bottom:var(--bdr);
+}
+.page-tab {
+  font-family:var(--mono); font-size:0.8rem; font-weight:500;
+  padding:0.5rem 1.2rem; border:none; border-radius:var(--rad) var(--rad) 0 0;
+  cursor:pointer; transition:all 0.15s; background:transparent; color:var(--text-dim);
+  border-bottom:2px solid transparent; letter-spacing:0.04em;
+}
+.page-tab:hover { color:var(--text); background:var(--surface); }
+.page-tab.active { color:var(--accent); border-bottom-color:var(--accent); background:var(--surface); }
+.page-content { display:none; }
+.page-content.active { display:block; }
+/* ===== 代码海报样式 ===== */
+.code-poster { max-width:1200px; margin:0 auto; padding:1.5rem 2rem 3rem; }
+.code-poster .poster-header {
+  text-align:center; margin-bottom:24px; padding-bottom:18px; border-bottom:1px solid var(--border);
+}
+.code-poster .poster-header h2 {
+  font-family:var(--sans); font-size:1.6rem; font-weight:300;
+  letter-spacing:8px; text-transform:lowercase; color:var(--text); margin-bottom:6px;
+}
+.code-poster .poster-header .poster-sub {
+  font-size:0.7rem; color:var(--text-dim); font-weight:300; font-style:italic;
+}
+.code-poster .poster-footer {
+  text-align:center; margin-top:24px; padding-top:16px;
+  border-top:1px solid var(--border); color:#30363d; font-size:0.7rem;
+  letter-spacing:4px; font-weight:300;
+}
+.code-columns {
+  font-size:13px; line-height:1.6;
+}
+.code-line {
+  white-space:pre-wrap; overflow-wrap:break-word; break-inside:avoid; padding:0 2px;
+}
+.code-ln {
+  display:inline-block; width:30px; text-align:right; color:#3d444d;
+  user-select:none; margin-right:14px; font-size:12px;
+}
+.code-line .kw  { color:#ff7b72; }
+.code-line .str { color:#a5d6ff; }
+.code-line .num { color:#79c0ff; }
+.code-line .cmt { color:#6e7681; font-style:italic; }
+.code-line .fn  { color:#d2a8ff; }
+.code-line .bi  { color:#ffa657; }
+.code-line .sf  { color:#ffa657; }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<header>
+  <h1>tinyGPT</h1>
+  <span class="tag">在浏览器中训练迷你 GPT · 逐 token 观察生成过程 · 纯前端，无需服务器</span>
+</header>
+
+<!-- 页面级 Tab -->
+<div class="page-tabs">
+  <button class="page-tab active" onclick="switchPageTab('main')">🧠 训练 & 推理</button>
+  <button class="page-tab" onclick="switchPageTab('code')">📜 源码</button>
+</div>
+
+<!-- 训练页面 -->
+<div class="page-content active" id="pageMain">
+
+<!-- 数据集选择器 -->
+<div class="dataset-tabs">
+  <span class="tabs-label">数据集</span>
+  <select class="dataset-select" id="datasetSelect" onchange="switchDataset(this.value)">
+    <option value="chinese">🀄 中文故事集1（简单数据）</option>
+    <option value="chinese2">🀄 中文故事集2（复杂数据）</option>
+    <option value="english">🔤 英文名字集（32k names）</option>
+    <option value="custom">📂 自定义</option>
+  </select>
+  <div class="tab-status">
+    <span id="tabStatusText" style="color:var(--text-dim);font-size:0.68rem;">就绪</span>
+  </div>
+</div>
+
+<div class="container">
+  <!-- 左栏：配置 + 日志 -->
+  <div style="display:flex;flex-direction:column;gap:1.5rem;">
+    <div class="card">
+      <div class="card-head">配置</div>
+      <div class="card-body">
+        <div class="config-grid">
+          <div class="dataset-info" id="datasetInfo">
+            <div class="info-item">模式 <span class="info-val" id="infoMode">中文</span></div>
+            <div class="info-item">分词器 <span class="info-val" id="infoTokenizer">字符分词</span></div>
+            <div class="info-item">故事数 <span class="info-val" id="infoStories">—</span></div>
+            <div class="info-item">词表大小 <span class="info-val" id="infoVocab">—</span></div>
+          </div>
+
+          <!-- 自定义上传区域（默认隐藏） -->
+          <div class="upload-zone config-full" id="uploadZone" style="display:none;"
+               onclick="document.getElementById('fileInput').click()"
+               ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+            <input type="file" id="fileInput" accept=".txt" onchange="handleFileSelect(event)">
+            <div class="upload-icon">📄</div>
+            <div>将 <strong>.txt</strong> 文件拖放到此处，或点击浏览</div>
+            <div class="upload-hint">每行一个完整的故事 · 模型将从故事中学习</div>
+          </div>
+
+          <div class="config-item"><label>嵌入维度</label><input id="cfgEmbd" type="number" value="32" min="4" max="128" step="4"></div>
+          <div class="config-item"><label>注意力头数</label><input id="cfgHeads" type="number" value="4" min="1" max="16"></div>
+          <div class="config-item"><label>层数</label><input id="cfgLayers" type="number" value="1" min="1" max="8"></div>
+          <div class="config-item"><label>块大小</label><input id="cfgBlock" type="number" value="32" min="4" max="256"></div>
+          <div class="config-item"><label>训练步数</label><input id="cfgSteps" type="number" value="3000" min="10" max="20000" step="10"></div>
+          <div class="config-item"><label>学习率</label><input id="cfgLR" type="number" value="0.01" min="0.0001" max="0.1" step="0.001"></div>
+          <div class="config-item"><label>温度</label><input id="cfgTemp" type="number" value="0.8" min="0.1" max="2.0" step="0.1"></div>
+
+          <div class="config-item config-full">
+            <label>训练故事 — 每行一个故事</label>
+            <span id="dataTextareaHint" style="font-size:0.6rem;color:var(--text-dim);margin-bottom:0.15rem;">每个字符为一个 token · 可自由编辑或替换为你自己的故事。</span>
+            <textarea id="cfgData" rows="10"></textarea>
+          </div>
+
+          <div class="config-full" style="display:flex;gap:0.5rem;">
+            <button id="btnTrain" class="btn btn-primary" onclick="startTraining()">▶ 开始训练</button>
+            <button id="btnStop" class="btn btn-stop" onclick="stopTraining()" style="display:none;">■ 停止</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="dot" id="dotTrain"></span> 训练日志</div>
+      <div class="card-body">
+        <div id="logOutput">就绪。选择数据集并点击「开始训练」。
+</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右栏：统计 + 图表 + 样本 -->
+  <div style="display:flex;flex-direction:column;gap:1.5rem;">
+    <div class="card">
+      <div class="card-head">统计</div>
+      <div class="card-body">
+        <div class="stats-row">
+          <div class="stat"><div class="stat-val" id="statStep">—</div><div class="stat-label">步数</div></div>
+          <div class="stat"><div class="stat-val" id="statLoss">—</div><div class="stat-label">损失</div></div>
+          <div class="stat"><div class="stat-val" id="statParams">—</div><div class="stat-label">参数量</div></div>
+          <div class="stat"><div class="stat-val" id="statVocab">—</div><div class="stat-label">词表</div></div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">损失曲线</div>
+      <div class="card-body"><canvas id="lossCanvas"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="dot" id="dotSample"></span> 自动生成的故事</div>
+      <div class="card-body">
+        <div class="samples-grid" id="samplesGrid">
+          <span style="color:var(--text-dim);font-size:0.75rem;">训练完成后将在此显示生成的故事。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 推理演练场 -->
+<div class="infer-section" id="inferSection">
+  <div style="max-width:1200px;margin:0 auto;padding:0 2rem 3rem;">
+    <div class="card">
+      <div class="card-head" style="font-size:0.95rem;text-transform:none;letter-spacing:0;">
+        推理演练场
+        <span class="mode-badge" id="inferModeBadge">中文</span>
+      </div>
+      <div class="card-body">
+        <div id="vocabHint" class="vocab-hint"></div>
+        <div class="infer-input-row">
+          <input id="inferInput" type="text" placeholder="输入提示词（中文直接输入字符，自定义数据根据分词方式输入）…" />
+          <button class="btn btn-primary" onclick="runInference()" id="btnInfer" style="margin-top:0;white-space:nowrap;">继续生成 ▶</button>
+        </div>
+        <div class="story-display" id="storyDisplay">
+          <span style="color:var(--text-dim);font-size:0.9rem;">请先训练模型，然后在上方输入提示词并点击「继续生成」，观察模型逐个预测下一个 token。</span>
+        </div>
+        <div class="prob-bar-container" id="probBars" style="display:none;">
+          <div class="prob-bar-title">当前预测 — 概率最高的 Token</div>
+          <div id="probContent"></div>
+          <div class="infer-step-label" id="inferStepLabel"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end pageMain -->
+
+<!-- 源码页面 -->
+<div class="page-content" id="pageCode">
+<div class="code-poster">
+  <div class="poster-header">
+    <h2>microgpt</h2>
+    <div class="poster-sub">The most atomic way to train and run inference for a GPT in pure, dependency-free Python. This file is the complete algorithm. Everything else is just efficiency.</div>
+  </div>
+  <div class="code-columns" id="codeColumns"></div>
+  <div class="poster-footer">@karpathy</div>
+</div>
+</div>
+
+<!-- ==================== JavaScript ==================== -->
+<script>
+/* ===== 页面 Tab 切换 ===== */
+async function switchPageTab(tab) {
+  document.querySelectorAll('.page-tab').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active'));
+  if (tab === 'code') {
+    document.querySelectorAll('.page-tab')[1].classList.add('active');
+    document.getElementById('pageCode').classList.add('active');
+    if (!document.getElementById('codeColumns').hasChildNodes()) await renderPythonCode();
+  } else {
+    document.querySelectorAll('.page-tab')[0].classList.add('active');
+    document.getElementById('pageMain').classList.add('active');
+  }
+}
+
+/* ===== Python 语法高亮渲染 ===== */
+async function renderPythonCode() {
+  var container = document.getElementById('codeColumns');
+  container.innerHTML = '<div style="color:var(--text-dim);font-size:0.8rem;padding:1rem;">加载源码中…</div>';
+  var src;
+  try {
+    var resp = await fetch('microgpt.py');
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    src = await resp.text();
+  } catch(e) {
+    container.innerHTML = '<div style="color:#ff4466;font-size:0.8rem;padding:1rem;">⚠ 加载 microgpt.py 失败：' + e.message + '</div>';
+    return;
+  }
+  container.innerHTML = '';
+  src = src.replace(/^\n/, '').replace(/\n$/, '');
+  var lines = src.split('\n');
+  var container = document.getElementById('codeColumns');
+
+  var KW = new Set([
+    'and','as','assert','async','await','break','class','continue',
+    'def','del','elif','else','except','finally','for','from',
+    'global','if','import','in','is','lambda','nonlocal','not',
+    'or','pass','raise','return','try','while','with','yield',
+    'True','False','None'
+  ]);
+  var BI = new Set([
+    'print','len','range','sum','max','min','set','list','dict',
+    'int','float','str','bool','type','isinstance','enumerate',
+    'zip','map','filter','sorted','reversed','open','abs','round',
+    'super','object','ValueError','TypeError','KeyError'
+  ]);
+
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  var inTriple = false, tripleQ = '';
+
+  function highlight(line) {
+    if (inTriple) {
+      var ci = line.indexOf(tripleQ);
+      if (ci !== -1) {
+        inTriple = false;
+        return '<span class="str">' + esc(line.slice(0, ci+3)) + '</span>' + process(line.slice(ci+3));
+      }
+      return '<span class="str">' + esc(line) + '</span>';
+    }
+    return process(line);
+  }
+
+  function process(line) {
+    var r = '', i = 0, prev = '';
+    while (i < line.length) {
+      if (line[i] === ' ' || line[i] === '\t') { r += line[i]; i++; continue; }
+      if (line[i] === '#') { r += '<span class="cmt">' + esc(line.slice(i)) + '</span>'; break; }
+      var t3 = line.slice(i, i+3);
+      var ft3 = (line[i]==='f') ? line.slice(i+1, i+4) : '';
+      if (t3==='"""'||t3==="'''"||(ft3==='"""'||ft3==="'''")) {
+        var s = i;
+        if (line[i]==='f') i++;
+        var q3 = line.slice(i, i+3); i += 3;
+        var end = line.indexOf(q3, i);
+        if (end !== -1) { i = end+3; r += '<span class="str">'+esc(line.slice(s,i))+'</span>'; }
+        else { r += '<span class="str">'+esc(line.slice(s))+'</span>'; inTriple=true; tripleQ=q3; break; }
+        continue;
+      }
+      if (line[i]==='"'||line[i]==="'"|| (line[i]==='f'&&(line[i+1]==='"'||line[i+1]==="'"))) {
+        var s = i;
+        if (line[i]==='f') i++;
+        var q = line[i]; i++;
+        while (i < line.length && line[i] !== q) { if (line[i]==='\\') i++; i++; }
+        if (i < line.length) i++;
+        r += '<span class="str">'+esc(line.slice(s,i))+'</span>'; prev=''; continue;
+      }
+      if (/\d/.test(line[i]) && (i===0 || !/[a-zA-Z_]/.test(line[i-1]))) {
+        var s = i;
+        while (i<line.length && /[\d.]/.test(line[i])) i++;
+        if (i<line.length && (line[i]==='e'||line[i]==='E')) {
+          i++; if (i<line.length&&(line[i]==='+'||line[i]==='-')) i++;
+          while (i<line.length && /\d/.test(line[i])) i++;
+        }
+        r += '<span class="num">'+esc(line.slice(s,i))+'</span>'; prev=''; continue;
+      }
+      if (/[a-zA-Z_]/.test(line[i])) {
+        var s = i;
+        while (i<line.length && /[a-zA-Z_0-9]/.test(line[i])) i++;
+        var w = line.slice(s, i);
+        if (prev==='def'||prev==='class') r += '<span class="fn">'+esc(w)+'</span>';
+        else if (w==='self') r += '<span class="sf">'+w+'</span>';
+        else if (KW.has(w)) r += '<span class="kw">'+w+'</span>';
+        else if (BI.has(w)) r += '<span class="bi">'+w+'</span>';
+        else r += esc(w);
+        prev = w; continue;
+      }
+      r += esc(line[i]); i++;
+    }
+    return r;
+  }
+
+  lines.forEach(function(line, idx) {
+    var div = document.createElement('div');
+    div.className = 'code-line';
+    var num = String(idx+1);
+    while (num.length < 3) num = ' ' + num;
+    div.innerHTML = '<span class="code-ln">' + num + '</span>' + highlight(line);
+    container.appendChild(div);
+  });
+}
+
+const $ = id => document.getElementById(id);
+const log = html => { const el = $('logOutput'); el.innerHTML += html + '\n'; el.scrollTop = el.scrollHeight; };
+
+class SeededRandom {
+  constructor(seed) { this.state = seed; }
+  next() { this.state = (this.state * 1664525 + 1013904223) & 0xFFFFFFFF; return (this.state >>> 0) / 0xFFFFFFFF; }
+  gauss(mu = 0, sigma = 1) {
+    let u, v, s;
+    do { u = this.next() * 2 - 1; v = this.next() * 2 - 1; s = u*u + v*v; } while (s >= 1 || s === 0);
+    return mu + sigma * u * Math.sqrt(-2 * Math.log(s) / s);
+  }
+  shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(this.next() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } }
+  choices(pop, weights) {
+    let total = 0; for (let i = 0; i < weights.length; i++) total += weights[i];
+    let r = this.next() * total;
+    for (let i = 0; i < pop.length; i++) { r -= weights[i]; if (r <= 0) return pop[i]; }
+    return pop[pop.length - 1];
+  }
+}
+let _gen = 0;
+class Value {
+  constructor(data, children = [], local_grads = []) {
+    this.data = data; this.grad = 0;
+    this._c0 = children[0]; this._c1 = children[1];
+    this._lg0 = local_grads[0]; this._lg1 = local_grads[1];
+    this._nch = children.length; this._gen = 0;
+  }
+  add(o) { return o instanceof Value ? new Value(this.data + o.data, [this, o], [1, 1]) : new Value(this.data + o, [this], [1]); }
+  mul(o) { return o instanceof Value ? new Value(this.data * o.data, [this, o], [o.data, this.data]) : new Value(this.data * o, [this], [o]); }
+  pow(n) { return new Value(this.data ** n, [this], [n * this.data ** (n - 1)]); }
+  log() { return new Value(Math.log(this.data), [this], [1 / this.data]); }
+  exp() { const e = Math.exp(this.data); return new Value(e, [this], [e]); }
+  relu() { return new Value(Math.max(0, this.data), [this], [+(this.data > 0)]); }
+  neg() { return new Value(-this.data, [this], [-1]); }
+  sub(o) { return this.add(o instanceof Value ? o.neg() : -o); }
+  div(o) { return this.mul(o instanceof Value ? o.pow(-1) : 1 / o); }
+  backward() {
+    const gen = ++_gen; const topo = [];
+    function build(v) { if (v._gen === gen) return; v._gen = gen; if (v._nch >= 1) build(v._c0); if (v._nch === 2) build(v._c1); topo.push(v); }
+    build(this); this.grad = 1;
+    for (let i = topo.length - 1; i >= 0; --i) {
+      const v = topo[i], g = v.grad;
+      if (v._nch >= 1) v._c0.grad += v._lg0 * g;
+      if (v._nch === 2) v._c1.grad += v._lg1 * g;
+    }
+  }
+}
+
+const sum = arr => arr.reduce((a, b) => a.add(b));
+const zip = (a, b) => a.map((ai, i) => [ai, b[i]]);
+function linear(x, w) { return w.map(wo => sum(wo.map((wi, i) => wi.mul(x[i])))); }
+
+function softmax(logits) {
+  const mx = Math.max(...logits.map(v => v.data));
+  const exps = logits.map(v => v.sub(mx).exp());
+  const total = sum(exps);
+  return exps.map(e => e.div(total));
+}
+function rmsnorm(x) {
+  const ms = sum(x.map(xi => xi.mul(xi))).mul(1 / x.length);
+  return x.map(xi => xi.mul(ms.add(1e-5).pow(-0.5)));
+}
+
+function tokenizeLine(line, mode) {
+  const t = mode === 'auto' ? detectTokenizer(line) : mode;
+  return t === 'char' ? line.trim().split('').filter(x => x !== ' ') : line.trim().split(/\s+/).filter(x => x.length > 0);
+}
+function detectTokenizer(text) {
+  const cjk = (text.match(/[\u4e00-\u9fff\u3040-\u30ff]/g) || []).length;
+  const total = text.replace(/\s/g, '').length;
+  return (total > 0 && cjk / total > 0.3) ? 'char' : 'word';
+}
+function getEffectiveTokenizer() {
+  const m = DATASETS[currentMode];
+  return m.tokenizer !== 'auto' ? m.tokenizer : detectTokenizer($('cfgData').value);
+}
+const DATASET_URLS = {
+  chinese:  'story1.txt',
+  chinese2: 'story2.txt',
+  english:  'story3.txt',
+};
+const DATASET_CACHE = {};
+
+const DATASETS = {
+  chinese:  { tokenizer: 'char', label: '中文故事集1', hint: '每个字符为一个 token' },
+  chinese2: { tokenizer: 'char', label: '中文故事集2', hint: '每个字符为一个 token' },
+  english:  { tokenizer: 'char', label: '英文名字集', hint: '每个字母为一个 token · 32k 英文名字' },
+  custom:   { tokenizer: 'auto', label: '自定义', hint: '根据内容自动检测分词方式' },
+};
+const MODE_DEFAULTS = {
+  chinese:  { cfgBlock: 32, cfgEmbd: 32, cfgSteps: 3000, cfgTemp: 0.8, cfgHeads: 4, cfgLayers: 1, cfgLR: 0.01 },
+  chinese2: { cfgBlock: 32, cfgEmbd: 32, cfgSteps: 3000, cfgTemp: 0.8, cfgHeads: 4, cfgLayers: 1, cfgLR: 0.01 },
+  english:  { cfgBlock: 16, cfgEmbd: 32, cfgSteps: 3000, cfgTemp: 0.8, cfgHeads: 4, cfgLayers: 1, cfgLR: 0.01 },
+  custom:   { cfgBlock: 32, cfgEmbd: 16, cfgSteps: 2000, cfgTemp: 0.5, cfgHeads: 4, cfgLayers: 1, cfgLR: 0.01 },
+};
+let currentMode = 'chinese';
+let isFirstLoad = true;
+let customText = '';
+async function switchDataset(mode) {
+  if (mode === currentMode && mode !== 'custom' && !isFirstLoad) return;
+  const prevMode = currentMode; currentMode = mode;
+  $('datasetSelect').value = mode;
+  $('uploadZone').style.display = mode === 'custom' ? '' : 'none';
+  const ds = DATASETS[mode];
+  $('infoMode').textContent = ds.label;
+  $('infoTokenizer').textContent = ds.tokenizer === 'char' ? '字符分词' : ds.tokenizer === 'word' ? '词分词' : '自动检测';
+  $('dataTextareaHint').textContent = ds.hint + ' · 可自由编辑或替换为你自己的故事。';
+  const prev = MODE_DEFAULTS[prevMode] || MODE_DEFAULTS.chinese;
+  const next = MODE_DEFAULTS[mode] || MODE_DEFAULTS.chinese;
+  for (const [id, val] of Object.entries(next)) {
+    const el = $(id);
+    if (el && (String(el.value) === String(prev[id]) || isFirstLoad)) el.value = val;
+  }
+  if (mode === 'custom') {
+    if (customText) setTextareaContent(customText);
+    else { $('cfgData').value = ''; $('cfgData').placeholder = '请在上方上传 .txt 文件，或在此粘贴你的故事（每行一个）…'; }
+  } else if (DATASET_URLS[mode]) {
+    await loadDatasetFromURL(mode);
+  }
+  updateDatasetStats(); isFirstLoad = false;
+}
+async function loadDatasetFromURL(mode) {
+  const ds = DATASETS[mode];
+  if (DATASET_CACHE[mode]) {
+    setTextareaContent(DATASET_CACHE[mode]);
+    $('tabStatusText').textContent = ds.label + ' 故事已加载';
+    return;
+  }
+  $('tabStatusText').textContent = '加载中…';
+  $('cfgData').value = ''; $('cfgData').placeholder = '正在从网络加载数据集…';
+  try {
+    const resp = await fetch(DATASET_URLS[mode]);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const text = (await resp.text()).trim();
+    DATASET_CACHE[mode] = text;
+    setTextareaContent(text);
+    $('tabStatusText').textContent = ds.label + ' 故事已加载';
+  } catch (e) {
+    $('tabStatusText').textContent = '加载失败: ' + e.message;
+    $('cfgData').placeholder = '数据集加载失败，请检查网络或手动粘贴内容。';
+  }
+}
+const setTextareaContent = text => { $('cfgData').value = text; $('cfgData').placeholder = ''; };
+function updateDatasetStats() {
+  const lines = $('cfgData').value.trim().split('\n').filter(l => l.trim().length > 0);
+  $('infoStories').textContent = lines.length;
+  const tok = getEffectiveTokenizer();
+  $('infoVocab').textContent = new Set(lines.flatMap(l => tokenizeLine(l, tok))).size + ' + 1 结束符';
+}
+function handleDragOver(e) { e.preventDefault(); $('uploadZone').classList.add('dragover'); }
+function handleDragLeave(e) { $('uploadZone').classList.remove('dragover'); }
+function handleDrop(e) { e.preventDefault(); $('uploadZone').classList.remove('dragover'); if (e.dataTransfer.files[0]) readUploadedFile(e.dataTransfer.files[0]); }
+function handleFileSelect(e) { if (e.target.files[0]) readUploadedFile(e.target.files[0]); }
+function readUploadedFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => { customText = e.target.result; setTextareaContent(customText.trim()); $('tabStatusText').textContent = file.name + ' 已加载'; updateDatasetStats(); };
+  reader.readAsText(file, 'utf-8');
+}
+
+const lossHistory = [];
+
+function drawLossChart() {
+  const canvas = $('lossCanvas'), ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const W = rect.width, H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+  if (lossHistory.length < 2) return;
+  const minL = Math.min(...lossHistory), maxL = Math.max(...lossHistory), range = maxL - minL || 1;
+  const pad = { t: 10, b: 20, l: 40, r: 10 }, pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  // 网格线
+  ctx.strokeStyle = '#1e1e2e'; ctx.lineWidth = 0.5;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + (ph * i / 4);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillStyle = '#555'; ctx.font = '9px JetBrains Mono';
+    ctx.fillText((maxL - range * i / 4).toFixed(1), 2, y + 3);
+  }
+  // 曲线
+  const grad = ctx.createLinearGradient(0, pad.t, 0, H - pad.b);
+  grad.addColorStop(0, '#ff4466'); grad.addColorStop(0.5, '#ffaa33'); grad.addColorStop(1, '#00e5a0');
+  ctx.strokeStyle = grad; ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let i = 0; i < lossHistory.length; i++) {
+    const x = pad.l + (i / (lossHistory.length - 1)) * pw;
+    const y = pad.t + ((maxL - lossHistory[i]) / range) * ph;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  // 光晕
+  ctx.strokeStyle = 'rgba(0,229,160,0.15)'; ctx.lineWidth = 4; ctx.beginPath();
+  for (let i = 0; i < lossHistory.length; i++) {
+    const x = pad.l + (i / (lossHistory.length - 1)) * pw;
+    const y = pad.t + ((maxL - lossHistory[i]) / range) * ph;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+}
+
+function lossColor(v) { return v > 3 ? 'loss-bad' : v > 1.5 ? 'loss-ok' : 'loss-good'; }
+
+let running = false, stopFlag = false, _trained = null;
+
+async function startTraining() {
+  if (running) return;
+  running = true; stopFlag = false;
+  $('btnTrain').disabled = true;
+  $('btnStop').style.display = '';
+  $('logOutput').innerHTML = '';
+  $('samplesGrid').innerHTML = '<span style="color:var(--text-dim);font-size:0.75rem;">训练中…</span>';
+  $('inferSection').classList.remove('visible');
+  lossHistory.length = 0;
+
+  const rng = new SeededRandom(42);
+  const n_embd = +$('cfgEmbd').value, n_head = +$('cfgHeads').value;
+  const n_layer = +$('cfgLayers').value, block_size = +$('cfgBlock').value;
+  const num_steps = +$('cfgSteps').value, learning_rate = +$('cfgLR').value;
+  const head_dim = Math.floor(n_embd / n_head), scale = 1 / head_dim ** 0.5;
+
+  const beta1 = 0.85, beta2 = 0.99, eps_adam = 1e-8;
+
+  const tokenizerMode = getEffectiveTokenizer();
+  const rawLines = $('cfgData').value.trim().split('\n').map(l => l.trim()).filter(l => l.length > 0);
+  const docs = rawLines.map(l => tokenizeLine(l, tokenizerMode));
+
+  if (docs.length === 0) {
+    log('⚠ 没有可训练的故事。请选择数据集或在上方粘贴故事。');
+    running = false; $('btnTrain').disabled = false; $('btnStop').style.display = 'none';
+    return;
+  }
+  rng.shuffle(docs);
+
+  const tokenSet = [...new Set(docs.flat())].sort();
+  const token_to_id = new Map(tokenSet.map((t, i) => [t, i]));
+  const BOS = tokenSet.length, vocab_size = tokenSet.length + 1;
+
+  log(`<span class="info">模式: ${DATASETS[currentMode].label}  分词器: ${tokenizerMode}</span>`);
+  log(`<span class="info">故事: ${docs.length}  词表: ${vocab_size}  嵌入: ${n_embd}  头: ${n_head}  层: ${n_layer}  块: ${block_size}</span>`);
+  log(`<span class="info">优化器: Adam(β1=${beta1}, β2=${beta2})</span>`);
+
+  const mat = (r, c, std = 0.08) => Array.from({ length: r }, () => Array.from({ length: c }, () => new Value(rng.gauss(0, std))));
+  const sd = { wte: mat(vocab_size, n_embd), wpe: mat(block_size, n_embd), lm_head: mat(vocab_size, n_embd) };
+  for (let i = 0; i < n_layer; i++) {
+    for (const k of ['qw','kw','vw','ow']) sd[`l${i}.${k}`] = mat(n_embd, n_embd);
+    sd[`l${i}.f1`] = mat(4 * n_embd, n_embd); sd[`l${i}.f2`] = mat(n_embd, 4 * n_embd);
+  }
+  const params = Object.values(sd).flat(Infinity);
+  log(`<span class="info">参数量: ${params.length.toLocaleString()}</span>`);
+  $('statParams').textContent = params.length.toLocaleString();
+  $('statVocab').textContent = vocab_size;
+  const m_buf = new Float64Array(params.length);
+  const v_buf = new Float64Array(params.length);
+
+  function gpt(tid, pid, keys, values) {
+    let x = zip(sd.wte[tid], sd.wpe[pid]).map(([t, p]) => t.add(p));
+    x = rmsnorm(x);
+    for (let li = 0; li < n_layer; li++) {
+      let xr = x; x = rmsnorm(x);
+      const q = linear(x, sd[`l${li}.qw`]), k = linear(x, sd[`l${li}.kw`]), v = linear(x, sd[`l${li}.vw`]);
+      keys[li].push(k); values[li].push(v);
+      const xa = [];
+      for (let h = 0; h < n_head; h++) {
+        const hs = h * head_dim;
+        const qh = q.slice(hs, hs + head_dim);
+        const kh = keys[li].map(ki => ki.slice(hs, hs + head_dim));
+        const vh = values[li].map(vi => vi.slice(hs, hs + head_dim));
+        const aw = softmax(kh.map(kt => sum(zip(qh, kt).map(([qi, ki]) => qi.mul(ki))).mul(scale)));
+        for (let j = 0; j < head_dim; j++) xa.push(sum(aw.map((w, t) => w.mul(vh[t][j]))));
+      }
+      x = linear(xa, sd[`l${li}.ow`]).map((a, i) => a.add(xr[i]));
+      xr = x; x = rmsnorm(x);
+      x = linear(x, sd[`l${li}.f1`]).map(xi => xi.relu());
+      x = linear(x, sd[`l${li}.f2`]).map((a, i) => a.add(xr[i]));
+    }
+    return linear(x, sd.lm_head);
+  }
+
+  const logInterval = Math.max(1, Math.floor(num_steps / 50));
+  for (let step = 0; step < num_steps; step++) {
+    if (stopFlag) { log('<span class="info">⏹ 已停止。</span>'); break; }
+    const doc = docs[step % docs.length];
+    const tokens = [BOS, ...doc.map(t => token_to_id.get(t)), BOS];
+    const n = Math.min(block_size, tokens.length - 1);
+    const ks = Array.from({ length: n_layer }, () => []);
+    const vs = Array.from({ length: n_layer }, () => []);
+    const losses = [];
+    for (let p = 0; p < n; p++) {
+      const logits = gpt(tokens[p], p, ks, vs);
+      losses.push(softmax(logits)[tokens[p + 1]].log().neg());
+    }
+    const loss = sum(losses).mul(1 / n);
+    loss.backward();
+    const lr_t = learning_rate * (1 - step / num_steps);
+    const bc1 = 1 - beta1 ** (step + 1), bc2 = 1 - beta2 ** (step + 1);
+    for (let i = 0; i < params.length; i++) {
+      const p = params[i];
+      m_buf[i] = beta1 * m_buf[i] + (1 - beta1) * p.grad;
+      v_buf[i] = beta2 * v_buf[i] + (1 - beta2) * p.grad ** 2;
+      p.data -= lr_t * (m_buf[i] / bc1) / (Math.sqrt(v_buf[i] / bc2) + eps_adam);
+      p.grad = 0;
+    }
+    lossHistory.push(loss.data);
+    $('statStep').textContent = `${step + 1}/${num_steps}`;
+    $('statLoss').textContent = loss.data.toFixed(3);
+    $('progressFill').style.width = ((step + 1) / num_steps * 100).toFixed(0) + '%';
+    if ((step + 1) % logInterval === 0 || step === 0 || step === num_steps - 1) {
+      log(`<span class="step">step ${String(step+1).padStart(4)}/${num_steps}</span>  loss <span class="${lossColor(loss.data)}">${loss.data.toFixed(4)}</span>`);
+      drawLossChart();
+    }
+    if (step % 2 === 0) await new Promise(r => setTimeout(r, 0));
+  }
+
+  const sep = tokenizerMode === 'char' ? '' : ' ';
+  if (!stopFlag || lossHistory.length > 10) {
+    log('<span class="info">\n--- 生成的示例故事 ---</span>');
+    $('samplesGrid').innerHTML = '';
+    const ids = Array.from({ length: vocab_size }, (_, i) => i);
+    for (let si = 0; si < 8; si++) {
+      const ks2 = Array.from({ length: n_layer }, () => []);
+      const vs2 = Array.from({ length: n_layer }, () => []);
+      let tid = BOS; const sample = [];
+      for (let p = 0; p < block_size; p++) {
+        const logits = gpt(tid, p, ks2, vs2);
+        tid = rng.choices(ids, softmax(logits.map(l => l.div(+$('cfgTemp').value))).map(pr => pr.data));
+        if (tid === BOS) break;
+        sample.push(tokenSet[tid]);
+      }
+      const story = sample.join(sep);
+      log(`<span class="sample-line">  ${String(si+1).padStart(2)}: ${story}</span>`);
+      const tag = document.createElement('span');
+      tag.className = 'sample-tag'; tag.textContent = story;
+      $('samplesGrid').appendChild(tag);
+    }
+  }
+  drawLossChart();
+  const finalLoss = lossHistory[lossHistory.length - 1];
+  log('<span class="info">✅ 训练完成 — 向下滚动到推理演练场 ⬇</span>');
+  if (finalLoss < 0.3) log(`<span class="loss-bad">⚠ 损失值很低 (${finalLoss.toFixed(3)}) — 可能过拟合，尝试提高温度。</span>`);
+  _trained = { sd, tokenSet, token_to_id, BOS, vocab_size, n_layer, block_size, rng, gpt, tokenizerMode, sep };
+  setupInferenceUI();
+  running = false; $('btnTrain').disabled = false; $('btnStop').style.display = 'none';
+}
+function stopTraining() { stopFlag = true; }
+let inferRunning = false;
+
+function setupInferenceUI() {
+  const { tokenSet, sep } = _trained;
+  const ds = DATASETS[currentMode], s = sep || ' ';
+  $('inferModeBadge').textContent = ds.label;
+  $('inferSection').classList.add('visible');
+  const short = tokenSet.slice(0, 80).join(s), all = tokenSet.join(s);
+  const more = tokenSet.length > 80 ? ` <a href="#" class="vocab-expand" onclick="event.preventDefault();this.parentElement.style.display='none';this.parentElement.nextElementSibling.style.display='inline'">… 还有 ${tokenSet.length - 80} 个</a>` : '';
+  $('vocabHint').innerHTML = `<strong>词表 (${tokenSet.length} + ⏹)</strong> · ${ds.hint}<br><span class="token-list"><span class="token-list-short">${short}${more}  ⏹</span><span class="token-list-full" style="display:none">${all}  ⏹ <a href="#" class="vocab-expand" onclick="event.preventDefault();this.parentElement.style.display='none';this.parentElement.previousElementSibling.style.display='inline'">收起</a></span></span>`;
+  $('inferInput').placeholder = currentMode === 'english' ? 'em' : currentMode.startsWith('chinese') ? '太阳升起' : '输入提示词…';
+  $('storyDisplay').className = 'story-display';
+  $('storyDisplay').innerHTML = '<span style="color:var(--text-dim);font-size:0.9rem;">输入提示词并点击「继续生成」，观察模型逐 token 预测。</span>';
+  $('inferInput').focus();
+  $('inferSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function runInference() {
+  if (!_trained || inferRunning) return;
+  inferRunning = true;
+  $('btnInfer').disabled = true;
+
+  const { sd, tokenSet, token_to_id, BOS, vocab_size, n_layer, block_size, rng, gpt, tokenizerMode, sep } = _trained;
+  const ids = Array.from({ length: vocab_size }, (_, i) => i);
+  const temperature = +$('cfgTemp').value;
+  const promptTokens = tokenizeLine($('inferInput').value, tokenizerMode);
+  const validPrompt = promptTokens.filter(t => token_to_id.has(t));
+  const unknown = promptTokens.filter(t => !token_to_id.has(t));
+  if (unknown.length) log(`<span class="loss-bad">⚠ 未知 token: ${unknown.join(sep || ' ')}</span>`);
+  if (!validPrompt.length) log(`<span class="loss-bad">⚠ 无有效 token，从起始符开始生成。</span>`);
+
+  const promptIds = [BOS, ...validPrompt.map(t => token_to_id.get(t))];
+  const display = $('storyDisplay'); display.innerHTML = '';
+  for (const t of validPrompt) {
+    const sp = document.createElement('span');
+    sp.className = 'tok-prompt'; sp.textContent = t + (sep || '');
+    display.appendChild(sp);
+  }
+  const cursor = document.createElement('span'); cursor.className = 'tok-cursor';
+  display.appendChild(cursor);
+  $('probBars').style.display = 'block';
+  $('probContent').innerHTML = '<div style="color:var(--text-dim);font-size:0.75rem;">处理中…</div>';
+  $('inferStepLabel').textContent = '';
+  await new Promise(r => setTimeout(r, 100));
+  const ks = Array.from({ length: n_layer }, () => []);
+  const vs = Array.from({ length: n_layer }, () => []);
+  for (let i = 0; i < promptIds.length - 1; i++) gpt(promptIds[i], i, ks, vs);
+  let lastId = promptIds[promptIds.length - 1], posId = promptIds.length - 1;
+  let genCount = 0;
+  for (let gi = 0; gi < block_size - promptIds.length; gi++) {
+    const probs = softmax(gpt(lastId, posId, ks, vs).map(l => l.div(temperature)));
+    const probData = probs.map(p => p.data);
+    const nextId = rng.choices(ids, probData);
+    genCount++;
+    $('inferStepLabel').textContent = `步骤 ${genCount}: ${posId + 1} token → 预测`;
+    showProbBars(probData, tokenSet, BOS, nextId, sep);
+    await new Promise(r => setTimeout(r, 500));
+    if (nextId === BOS) {
+      cursor.remove();
+      const endSp = document.createElement('span');
+      endSp.className = 'tok-gen'; endSp.textContent = '⏹'; endSp.style.cssText = 'opacity:0.5;font-size:1.2rem';
+      display.appendChild(endSp);
+      $('inferStepLabel').textContent = `步骤 ${genCount}: ⏹ 结束`;
+      log(`<span class="info">推理完成: ${genCount} token，⏹ 结束。</span>`);
+      break;
+    }
+    cursor.remove();
+    const sp = document.createElement('span');
+    sp.className = 'tok-gen'; sp.textContent = tokenSet[nextId] + (sep || '');
+    display.appendChild(sp); display.appendChild(cursor);
+    lastId = nextId; posId++;
+    await new Promise(r => setTimeout(r, 300));
+  }
+  if (cursor.parentNode) { cursor.remove(); $('inferStepLabel').textContent += '（已达最大长度）'; }
+  inferRunning = false; $('btnInfer').disabled = false;
+}
+
+function showProbBars(probData, tokenSet, BOS, chosenId) {
+  const indexed = probData.map((p, i) => ({ p, i })).sort((a, b) => b.p - a.p);
+  const top = indexed.slice(0, 7);
+  if (!top.find(t => t.i === chosenId)) { top.pop(); top.push(indexed.find(t => t.i === chosenId)); }
+  const el = $('probContent'); el.innerHTML = '';
+  const LM = 1e-6, logVals = top.map(t => Math.log10(Math.max(t.p, LM)));
+  const logMax = Math.max(...logVals), logMin = Math.min(...logVals, logMax - 4);
+  for (const t of top) {
+    const label = t.i === BOS ? '⏹' : tokenSet[t.i];
+    const pct = t.p >= 0.01 ? (t.p * 100).toFixed(1) + '%' : t.p >= 0.0001 ? (t.p * 100).toFixed(3) + '%' : '<0.01%';
+    const barW = Math.max(1, ((Math.log10(Math.max(t.p, LM)) - logMin) / (logMax - logMin) * 100)).toFixed(1);
+    const chosen = t.i === chosenId;
+    const row = document.createElement('div');
+    row.className = 'prob-row' + (chosen ? ' prob-chosen' : '');
+    row.innerHTML = `<div class="prob-token">${label}</div><div class="prob-track"><div class="prob-fill" style="width:${barW}%;background:${chosen ? 'var(--accent)' : `hsl(${(t.i*47)%360},55%,50%)`}"></div></div><div class="prob-pct">${pct}</div>${chosen ? '<span style="font-size:0.6rem;color:var(--accent);margin-left:0.3rem">←</span>' : ''}`;
+    el.appendChild(row);
+  }
+}
+
+async function initApp() { $('cfgData').addEventListener('input', updateDatasetStats); await switchDataset('chinese'); }
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && document.activeElement === $('inferInput')) { e.preventDefault(); runInference(); } });
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp); else initApp();
+</script>
+</body>
+</html>

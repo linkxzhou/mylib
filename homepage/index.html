@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linkxzhou AICoding - AI Portal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 粒子背景 -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- 网格背景装饰 -->
+    <div class="grid-bg"></div>
+
+    <!-- 顶部导航 -->
+    <nav class="nav-bar">
+        <div class="nav-logo">
+            <span class="logo-icon">⚡</span>
+<span class="logo-text">Linkxzhou<span class="accent">AICoding</span></span>
+        </div>
+        <div class="nav-links">
+            <a href="#home" class="nav-link active" data-section="home">首页</a>
+            <a href="#mind" class="nav-link" data-section="mind">AI Mind</a>
+            <a href="#draw" class="nav-link" data-section="draw">Excalidraw</a>
+            <a href="#bench" class="nav-link" data-section="bench">HTTP Bench</a>
+            <a href="microgpt.html" class="nav-link">microgpt</a>
+        </div>
+        <div class="nav-right">
+            <div class="nav-status">
+                <span class="status-dot"></span>
+                <span class="status-text">ONLINE</span>
+            </div>
+            <button class="menu-toggle" id="menuToggle" aria-label="菜单">
+                <span class="menu-bar"></span>
+                <span class="menu-bar"></span>
+                <span class="menu-bar"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 移动端遮罩层 -->
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+
+    <!-- 移动端侧边菜单 -->
+    <div class="mobile-menu" id="mobileMenu">
+        <div class="mobile-menu-header">
+            <span class="logo-icon">⚡</span>
+<span class="logo-text">Linkxzhou<span class="accent">AICoding</span></span>
+        </div>
+        <a href="#home" class="mobile-nav-link active" data-section="home">
+            <span class="mobile-nav-icon">🏠</span>首页
+        </a>
+        <a href="#mind" class="mobile-nav-link" data-section="mind">
+            <span class="mobile-nav-icon">🧠</span>AI Mind
+        </a>
+        <a href="#draw" class="mobile-nav-link" data-section="draw">
+            <span class="mobile-nav-icon">✏️</span>Excalidraw
+        </a>
+        <a href="#bench" class="mobile-nav-link" data-section="bench">
+            <span class="mobile-nav-icon">⚡</span>HTTP Bench
+        </a>
+        <a href="microgpt.html" class="mobile-nav-link">
+            <span class="mobile-nav-icon">🤖</span>microgpt
+        </a>
+        <div class="mobile-menu-footer">
+            <div class="mobile-social">
+                <a href="https://github.com/linkxzhou" target="_blank" class="mobile-social-link">
+                    <svg class="social-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    GitHub
+                </a>
+                <span class="mobile-social-link">
+                    <svg class="social-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 01.213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 00.167-.054l1.903-1.114a.864.864 0 01.717-.098 10.16 10.16 0 002.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 01-1.162 1.178A1.17 1.17 0 014.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 01-1.162 1.178 1.17 1.17 0 01-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 01.598.082l1.584.926a.272.272 0 00.14.045c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 01-.023-.156.49.49 0 01.201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-7.062-6.122zM14.53 13.39c.535 0 .969.44.969.982a.976.976 0 01-.969.983.976.976 0 01-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 01-.969.983.976.976 0 01-.969-.983c0-.542.434-.982.969-.982z"/></svg>
+                    周末程序猿
+                </span>
+            </div>
+            <div class="mobile-footer-status">
+                <span class="status-dot"></span>
+                <span class="status-text">SYSTEM ONLINE</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主页 -->
+    <section id="home" class="section active">
+        <div class="hero-scroll">
+            <!-- 第一屏：Hero 区域 -->
+            <div class="hero">
+                <div class="hero-content">
+                    <div class="terminal-badge">
+                        <span class="terminal-dot red"></span>
+                        <span class="terminal-dot yellow"></span>
+                        <span class="terminal-dot green"></span>
+                        <span class="terminal-label">linkxzhou@dev ~</span>
+                    </div>
+                    <div class="glitch-wrapper">
+<h1 class="glitch" data-text="AICODING">AICODING</h1>
+                    </div>
+                    <p class="hero-subtitle">
+                        <span class="typing-text"></span><span class="cursor">|</span>
+                    </p>
+
+                    <!-- 技术栈标签 -->
+                    <div class="tech-tags">
+                        <span class="tech-tag" style="--tag-delay: 0">Go</span>
+                        <span class="tech-tag" style="--tag-delay: 1">C/C++</span>
+                        <span class="tech-tag" style="--tag-delay: 2">TypeScript</span>
+                        <span class="tech-tag" style="--tag-delay: 3">AI/LLM</span>
+                        <span class="tech-tag" style="--tag-delay: 4">分布式系统</span>
+                        <span class="tech-tag" style="--tag-delay: 5">Cloud Native</span>
+                        <span class="tech-tag" style="--tag-delay: 6">PixiJS</span>
+                        <span class="tech-tag" style="--tag-delay: 7">Vue</span>
+                    </div>
+
+                    <div class="hero-stats">
+                        <div class="stat-card">
+                        <div class="stat-number" data-target="4">0</div>
+                            <div class="stat-label">AI 应用</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" data-target="100">0</div>
+                            <div class="stat-label">% 在线</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" data-target="24">0</div>
+                            <div class="stat-label">/ 7 运行</div>
+                        </div>
+                    </div>
+
+                    <div class="social-bar">
+                        <a href="https://github.com/linkxzhou" target="_blank" class="social-link">
+                            <svg class="social-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                            <span>linkxzhou</span>
+                        </a>
+                        <div class="social-link wechat-trigger" id="wechatTrigger">
+                            <svg class="social-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 01.213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 00.167-.054l1.903-1.114a.864.864 0 01.717-.098 10.16 10.16 0 002.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 01-1.162 1.178A1.17 1.17 0 014.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 01-1.162 1.178 1.17 1.17 0 01-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 01.598.082l1.584.926a.272.272 0 00.14.045c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 01-.023-.156.49.49 0 01.201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-7.062-6.122zM14.53 13.39c.535 0 .969.44.969.982a.976.976 0 01-.969.983.976.976 0 01-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 01-.969.983.976.976 0 01-.969-.983c0-.542.434-.982.969-.982z"/></svg>
+                            <span>周末程序猿</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="hex-grid-decor">
+                        <div class="hex-ring hex-ring-1"></div>
+                        <div class="hex-ring hex-ring-2"></div>
+                        <div class="hex-ring hex-ring-3"></div>
+                    </div>
+                    <div class="orbit-system">
+                        <div class="orbit orbit-1"><div class="orbit-dot"></div></div>
+                        <div class="orbit orbit-2"><div class="orbit-dot"></div></div>
+                        <div class="orbit orbit-3"><div class="orbit-dot"></div></div>
+                        <div class="core-sphere"></div>
+                    </div>
+                    <!-- 数据流装饰线 -->
+                    <div class="data-flow data-flow-1"></div>
+                    <div class="data-flow data-flow-2"></div>
+                    <div class="data-flow data-flow-3"></div>
+                </div>
+            </div>
+
+            <!-- 第二屏：项目展示 -->
+            <div class="projects-section">
+                <div class="section-header">
+                    <div class="section-line"></div>
+                    <h2 class="section-title"><span class="accent-bracket">[</span> 应用矩阵 <span class="accent-bracket">]</span></h2>
+                    <div class="section-line"></div>
+                </div>
+                <div class="app-grid">
+                    <div class="app-card" data-section="mind">
+                        <div class="app-card-glow"></div>
+                        <div class="app-icon">🧠</div>
+                        <div class="app-info">
+                            <h3>AI Mind Map</h3>
+                            <p>基于 AI 的智能思维导图工具，支持自动扩展节点</p>
+                        </div>
+                        <div class="app-status">
+                            <span class="status-indicator live"></span>
+                            <span>LIVE</span>
+                        </div>
+                        <div class="app-arrow">→</div>
+                    </div>
+                    <div class="app-card" data-section="draw">
+                        <div class="app-card-glow"></div>
+                        <div class="app-icon">✏️</div>
+                        <div class="app-info">
+                            <h3>Excalidraw</h3>
+                            <p>开源协作白板绘图工具，支持实时多人协作</p>
+                        </div>
+                        <div class="app-status">
+                            <span class="status-indicator live"></span>
+                            <span>LIVE</span>
+                        </div>
+                        <div class="app-arrow">→</div>
+                    </div>
+                    <div class="app-card" data-section="bench">
+                        <div class="app-card-glow"></div>
+                        <div class="app-icon">⚡</div>
+                        <div class="app-info">
+                            <h3>HTTP Bench</h3>
+                            <p>高性能 HTTP 压力测试工具，可视化结果分析</p>
+                        </div>
+                        <div class="app-status">
+                            <span class="status-indicator live"></span>
+                            <span>LIVE</span>
+                        </div>
+                        <div class="app-arrow">→</div>
+                    </div>
+                    <div class="app-card" data-href="microgpt.html">
+                        <div class="app-card-glow"></div>
+                        <div class="app-icon">🤖</div>
+                        <div class="app-info">
+                            <h3>microgpt</h3>
+                            <p>在浏览器中训练迷你 GPT，逐 token 观察生成过程</p>
+                        </div>
+                        <div class="app-status">
+                            <span class="status-indicator live"></span>
+                            <span>LIVE</span>
+                        </div>
+                        <div class="app-arrow">→</div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 第三屏：终端风格个人简介 -->
+            <div class="terminal-section">
+                <div class="section-header">
+                    <div class="section-line"></div>
+                    <h2 class="section-title"><span class="accent-bracket">[</span> 关于我 <span class="accent-bracket">]</span></h2>
+                    <div class="section-line"></div>
+                </div>
+                <div class="terminal-window">
+                    <div class="terminal-header">
+                        <span class="terminal-dot red"></span>
+                        <span class="terminal-dot yellow"></span>
+                        <span class="terminal-dot green"></span>
+                        <span class="terminal-title">linkxzhou@dev: ~/about</span>
+                    </div>
+                    <div class="terminal-body">
+                        <div class="terminal-line">
+                            <span class="prompt">$</span>
+                            <span class="cmd">whoami</span>
+                        </div>
+                        <div class="terminal-output">Linkxzhou — 科技爱好者 / 全栈工程师 / 开源贡献者</div>
+                        <div class="terminal-line">
+                            <span class="prompt">$</span>
+                            <span class="cmd">cat interests.txt</span>
+                        </div>
+                        <div class="terminal-output">🤖 AI/LLM 应用开发 · ☁️ 分布式系统 · 📝 技术写作</div>
+                        <div class="terminal-line">
+                            <span class="prompt">$</span>
+                            <span class="cmd">cat philosophy.txt</span>
+                        </div>
+                        <div class="terminal-output">"用代码构建未来，用 AI 加速创新。AICoding — 让编程成为一种享受。"</div>
+                        <div class="terminal-line">
+                            <span class="prompt">$</span>
+                            <span class="cmd">ls projects/ | wc -l</span>
+                        </div>
+                        <div class="terminal-output">4 个在线项目持续运行中...</div>
+                        <div class="terminal-line">
+                            <span class="prompt">$</span>
+                            <span class="cmd-cursor">_</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部 Footer -->
+            <footer class="site-footer">
+                <div class="footer-content">
+                    <div class="footer-line"></div>
+                    <div class="footer-info">
+<span class="footer-logo">⚡ Linkxzhou AICoding</span>
+                        <span class="footer-copy">© 2024 — Powered by AI & Passion</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </section>
+
+    <!-- Mind Map -->
+    <section id="mind" class="section">
+        <div class="iframe-header">
+            <button class="back-btn" data-section="home">← 返回</button>
+            <h2 class="iframe-title">🧠 AI Mind Map</h2>
+            <div class="iframe-controls">
+                <button class="ctrl-btn" onclick="refreshIframe('mind')">刷新</button>
+                <a href="http://mind.su007.club" target="_blank" class="ctrl-btn">新窗口 ↗</a>
+            </div>
+        </div>
+        <iframe id="iframe-mind" class="app-iframe" src="about:blank" data-src="http://mind.su007.club" allowfullscreen></iframe>
+    </section>
+
+    <!-- Excalidraw -->
+    <section id="draw" class="section">
+        <div class="iframe-header">
+            <button class="back-btn" data-section="home">← 返回</button>
+            <h2 class="iframe-title">✏️ Excalidraw</h2>
+            <div class="iframe-controls">
+                <button class="ctrl-btn" onclick="refreshIframe('draw')">刷新</button>
+                <a href="http://excalidraw.su007.club" target="_blank" class="ctrl-btn">新窗口 ↗</a>
+            </div>
+        </div>
+        <iframe id="iframe-draw" class="app-iframe" src="about:blank" data-src="http://excalidraw.su007.club" allowfullscreen></iframe>
+    </section>
+
+    <!-- HTTP Bench -->
+    <section id="bench" class="section">
+        <div class="iframe-header">
+            <button class="back-btn" data-section="home">← 返回</button>
+            <h2 class="iframe-title">⚡ HTTP Bench</h2>
+            <div class="iframe-controls">
+                <button class="ctrl-btn" onclick="refreshIframe('bench')">刷新</button>
+                <a href="http://httpbench.su007.club" target="_blank" class="ctrl-btn">新窗口 ↗</a>
+            </div>
+        </div>
+        <iframe id="iframe-bench" class="app-iframe" src="about:blank" data-src="http://httpbench.su007.club" allowfullscreen></iframe>
+    </section>
+
+    <!-- 微信二维码弹窗 -->
+    <div class="qrcode-modal" id="qrcodeModal">
+        <div class="qrcode-overlay" id="qrcodeOverlay"></div>
+        <div class="qrcode-content">
+            <button class="qrcode-close" id="qrcodeClose">✕</button>
+            <div class="qrcode-title">微信公众号：周末程序猿</div>
+            <img src="qrcode.png" alt="微信公众号二维码" class="qrcode-img">
+            <div class="qrcode-hint">扫码关注，获取更多技术干货</div>
+        </div>
+    </div>
+
+
+
+    <script src="app.js"></script>
+</body>
+</html>
