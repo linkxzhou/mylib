@@ -149,16 +149,16 @@ private:
         if (has_event(events, EventType::READ)) {
             epoll_events |= EPOLLIN;
         }
-        if (events && EventType::WRITE) {
+        if (has_event(events, EventType::WRITE)) {
             epoll_events |= EPOLLOUT;
         }
-        if (events && EventType::ERROR) {
+        if (has_event(events, EventType::ERROR)) {
             epoll_events |= EPOLLERR;
         }
-        if (events && EventType::HANGUP) {
+        if (has_event(events, EventType::HANGUP)) {
             epoll_events |= EPOLLHUP;
         }
-        if (events && EventType::EDGE_TRIGGERED) {
+        if (has_event(events, EventType::EDGE)) {
             epoll_events |= EPOLLET;
         }
         
@@ -196,17 +196,17 @@ private:
 };
 
 #else
-// 在非Linux系统上提供空实现
+// 在非Linux系统上提供空实现（参数名省略以避免 unused-parameter warning）
 class EpollDispatcher : public EventDispatcher {
 public:
-    explicit EpollDispatcher(int max_events = 1024) {
+    explicit EpollDispatcher(int /*max_events*/ = 1024) {
         throw std::runtime_error("Epoll is not available on this platform");
     }
-    
-    bool add_event(int fd, EventType events, EventCallback callback) override { return false; }
-    bool modify_event(int fd, EventType events, EventCallback callback) override { return false; }
-    bool remove_event(int fd) override { return false; }
-    int wait_events(int timeout_ms = -1) override { return -1; }
+
+    bool add_event(int /*fd*/, EventType /*events*/, EventCallback /*callback*/) override { return false; }
+    bool modify_event(int /*fd*/, EventType /*events*/, EventCallback /*callback*/) override { return false; }
+    bool remove_event(int /*fd*/) override { return false; }
+    int wait_events(int /*timeout_ms*/ = -1) override { return -1; }
     void dispatch_events() override {}
     int get_max_events() const override { return 0; }
     bool supports_edge_trigger() const override { return false; }

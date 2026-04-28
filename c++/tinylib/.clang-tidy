@@ -1,0 +1,20 @@
+# .clang-tidy
+Checks: >
+  -*,
+  google-*,
+  -google-readability-todo,
+  modernize-use-nullptr,
+  modernize-use-override,
+  modernize-use-equals-default,
+  modernize-use-equals-delete,
+  modernize-loop-convert,
+  readability-braces-around-statements,
+  readability-redundant-member-init,
+  readability-redundant-string-cstr,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  performance-*
+
+WarningsAsErrors: 'google-readability-casting,modernize-use-nullptr'
+
+HeaderFilterRegex: '.*'

@@ -5,6 +5,12 @@
 #include <folly/Memory.h>
 #include <folly/io/async/EventBaseManager.h>
 #include <sstream>
+#include <thread>
+#include <unistd.h>
+#include "common/http_parser.h"
+#include "common/http_response.h"
+#include "common/server_config.h"
+#include "common/logging.h"
 
 using namespace proxygen;
 using namespace folly;
@@ -12,82 +18,76 @@ using namespace folly;
 class EchoHandler : public RequestHandler {
 public:
     void onRequest(std::unique_ptr<HTTPMessage> headers) noexcept override {
-        // Store the request method and path
-        method_ = headers->getMethodString();
-        path_ = headers->getPath();
-        version_ = headers->getVersionString();
-        
-        // Store all headers
+        request_.method = headers->getMethodString();
+        request_.path = headers->getPath();
+        request_.version = headers->getVersionString();
         headers->getHeaders().forEach([this](const std::string& name, const std::string& value) {
-            headers_ += name + ": " + value + "\n";
+            request_.headers[name] = value;
         });
     }
-    
+
     void onBody(std::unique_ptr<IOBuf> body) noexcept override {
         if (body_) {
-            body_->prependChain(std::move(body));
+            body_->appendChain(std::move(body));
         } else {
             body_ = std::move(body);
         }
     }
-    
+
     void onEOM() noexcept override {
-        std::ostringstream response;
-        response << "Echo HTTP/1.1 Request:\n";
-        response << "Method: " << method_ << "\n";
-        response << "Path: " << path_ << "\n";
-        response << "Version: " << version_ << "\n";
-        response << "Headers:\n" << headers_;
-        
         if (body_) {
-            response << "Body: " << body_->moveToFbString().toStdString() << "\n";
+            request_.body = body_->moveToFbString().toStdString();
         }
-        
+        LOG_INFO("proxygen %s %s", request_.method.c_str(), request_.path.c_str());
         ResponseBuilder(downstream_)
             .status(200, "OK")
             .header("Content-Type", "text/plain")
-            .header("Server", "Proxygen-Echo-Server/1.0")
             .header("Connection", "keep-alive")
-            .body(response.str())
+            .body(build_response_body(request_))
             .sendWithEOM();
     }
-    
-    void onUpgrade(UpgradeProtocol protocol) noexcept override {}
-    
+
+    void onUpgrade(UpgradeProtocol) noexcept override {}
+
     void requestComplete() noexcept override {
         delete this;
     }
-    
-    void onError(ProxygenError err) noexcept override {
+
+    void onError(ProxygenError) noexcept override {
         ResponseBuilder(downstream_)
             .status(400, "Bad Request")
             .header("Content-Type", "text/plain")
             .header("Connection", "close")
-            .body("Bad Request")
+            .body(::http::Response::bad_request().body)
             .sendWithEOM();
         delete this;
     }
-    
+
 private:
-    std::string method_;
-    std::string path_;
-    std::string version_;
-    std::string headers_;
+    static std::string build_response_body(const ::http::Request& request) {
+        return std::string("Proxygen HTTP Server Response\n") +
+               "Method: " + request.method + "\n" +
+               "Path: " + request.path + "\n" +
+               "Version: " + request.version + "\n\n" +
+               "Request received successfully!";
+    }
+
+    ::http::Request request_;
     std::unique_ptr<IOBuf> body_;
 };
 
 class EchoHandlerFactory : public RequestHandlerFactory {
 public:
-    void onServerStart(folly::EventBase* evb) noexcept override {}
-    
+    void onServerStart(folly::EventBase*) noexcept override {}
     void onServerStop() noexcept override {}
-    
-    RequestHandler* onRequest(RequestHandler* handler, HTTPMessage* msg) noexcept override {
+    RequestHandler* onRequest(RequestHandler*, HTTPMessage*) noexcept override {
         return new EchoHandler();
     }
 };
 
 int main() {
+    server::Config config = server::Config::from_env();
+
     HTTPServerOptions options;
     options.threads = static_cast<size_t>(sysconf(_SC_NPROCESSORS_ONLN));
     options.idleTimeout = std::chrono::milliseconds(60000);
@@ -96,20 +96,19 @@ int main() {
     options.handlerFactories = RequestHandlerChain()
         .addThen<EchoHandlerFactory>()
         .build();
-    
+
     std::vector<HTTPServer::IPConfig> IPs = {
-        {SocketAddress("0.0.0.0", 8080, true), HTTPServer::Protocol::HTTP}
+        {SocketAddress(config.host, config.port, true), HTTPServer::Protocol::HTTP}
     };
-    
+
     HTTPServer server(std::move(options));
     server.bind(IPs);
-    
-    std::thread t([&] () {
+
+    std::thread t([&]() {
         server.start();
     });
-    
-    std::cout << "proxygen HTTP/1.1 echo server listening on port 8080" << std::endl;
+
+    LOG_INFO("proxygen HTTP server listening on port %d", config.port);
     t.join();
-    
     return 0;
 }

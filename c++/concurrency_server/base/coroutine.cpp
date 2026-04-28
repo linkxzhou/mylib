@@ -3,6 +3,13 @@
 #define _XOPEN_SOURCE
 #endif
 
+// ucontext_t is deprecated on macOS since 10.6 but remains the only
+// portable POSIX coroutine primitive in C++11 without third-party deps.
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#endif
+
 #include "coroutine.h"
 #include <cassert>
 #include <cstring>
@@ -127,3 +134,7 @@ Status Scheduler::status(int id) const {
 }
 
 } // namespace coroutine
+
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#endif

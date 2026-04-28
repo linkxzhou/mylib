@@ -1,3 +1,5 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
 package(default_visibility = ["//visibility:public"])
 
 cc_binary(
@@ -8,21 +10,8 @@ cc_binary(
         "-O2",
         "-Wall",
     ],
-    linkopts = [
-        "-lproxygen",
-        "-lproxygenlib",
-        "-lwangle",
-        "-lfolly",
-        "-lglog",
-        "-lgflags",
-        "-ldouble-conversion",
-        "-lfmt",
-        "-levent",
-        "-lssl",
-        "-lcrypto",
-        "-lpthread",
-        "-ldl",
+    deps = [
+        "//common:common",
+        "@system_facebook_cpp//:proxygen",
     ],
-    includes = ["/opt/homebrew/include"],
-    deps = [],
 )

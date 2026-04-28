@@ -1,18 +1,24 @@
 # 启用 Bzlmod
 common --enable_bzlmod
 
-# C++ 编译选项
+# 全局 C++ 标准与基础质量选项
 build --cxxopt=-std=c++17
-build --copt=-O2
-build --copt=-Wall
+build --cxxopt=-Wall
+build --cxxopt=-Wextra
+build --cxxopt=-fstack-protector-strong
 
-# 系统库路径 - 使用 --action_env 而不是直接包含路径
-build --action_env=CPLUS_INCLUDE_PATH=/opt/homebrew/include
-build --action_env=LIBRARY_PATH=/opt/homebrew/lib
-build --action_env=LD_LIBRARY_PATH=/opt/homebrew/lib
+# 确保 aligned new 可用（macOS 11+）
+build --macos_minimum_os=11.0
+build --host_macos_minimum_os=11.0
 
-# 链接选项
-build --linkopt=-L/opt/homebrew/lib
+# macOS deployment target (required for folly/proxygen/wangle aligned new support)
+build --action_env=MACOSX_DEPLOYMENT_TARGET=11.0
+build --host_action_env=MACOSX_DEPLOYMENT_TARGET=11.0
+
+# 系统库路径可通过环境变量传入；默认不硬编码平台路径
+# export CPLUS_INCLUDE_PATH=/opt/homebrew/include
+# export LIBRARY_PATH=/opt/homebrew/lib
+# export LD_LIBRARY_PATH=/opt/homebrew/lib
 
 # 调试信息
 build:debug --copt=-g
@@ -22,6 +28,18 @@ build:debug --strip=never
 build:release --copt=-O3
 build:release --copt=-DNDEBUG
 
-# 允许系统头文件
-build --host_copt=-I/opt/homebrew/include
-build --copt=-I/opt/homebrew/include
+# seastar 可选构建（默认禁用，macOS 无 seastar 开发环境）
+build:with_seastar --define=enable_seastar=true
+
+# Sanitizers
+build:asan --copt=-fsanitize=address
+build:asan --linkopt=-fsanitize=address
+build:asan --strip=never
+
+build:tsan --copt=-fsanitize=thread
+build:tsan --linkopt=-fsanitize=thread
+build:tsan --strip=never
+
+build:ubsan --copt=-fsanitize=undefined
+build:ubsan --linkopt=-fsanitize=undefined
+build:ubsan --strip=never

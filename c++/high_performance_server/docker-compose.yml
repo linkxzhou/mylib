@@ -1,34 +1,57 @@
 version: '3.8'
 
 services:
-  high-performance-server:
+  # 基础构建服务，复用镜像
+  server-base:
     build: .
-    ports:
-      - "8080:8080"
-    environment:
-      - SERVER_TYPE=libevent
-    volumes:
-      - ./logs:/app/logs
-    restart: unless-stopped
-    
-  # 可选：运行不同类型的服务器
-  libuv-server:
-    build: .
-    ports:
-      - "8081:8080"
+    image: high-performance-server:latest
+
+  libevent:
+    extends: server-base
+    command: ["./libevent/libevent_echo_server"]
+    ports: ["8080:8080"]
+
+  libuv:
+    extends: server-base
     command: ["./libuv/libuv_echo_server"]
-    restart: unless-stopped
+    ports: ["8081:8080"]
     
-  libev-server:
-    build: .
-    ports:
-      - "8082:8080"
+  libev:
+    extends: server-base
     command: ["./libev/libev_echo_server"]
-    restart: unless-stopped
+    ports: ["8082:8080"]
     
-  boost-asio-server:
-    build: .
-    ports:
-      - "8083:8080"
+  boost-asio:
+    extends: server-base
     command: ["./boost_asio/boost_asio_echo_server"]
-    restart: unless-stopped
+    ports: ["8083:8080"]
+
+  ace:
+    extends: server-base
+    command: ["./ace/ace_echo_server"]
+    ports: ["8084:8080"]
+
+  seastar:
+    extends: server-base
+    command: ["./seastar/seastar_echo_server"]
+    ports: ["8085:8080"]
+
+  wangle:
+    extends: server-base
+    command: ["./wangle/wangle_echo_server"]
+    ports: ["8086:8080"]
+
+  proxygen:
+    extends: server-base
+    command: ["./proxygen/proxygen_echo_server"]
+    ports: ["8087:8080"]
+
+  mongoose:
+    extends: server-base
+    command: ["./mongoose/mongoose_echo_server"]
+    ports: ["8088:8080"]
+
+  libco:
+    extends: server-base
+    command: ["./libco/libco_echo_server"]
+    ports: ["8089:8080"]

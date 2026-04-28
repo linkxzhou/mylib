@@ -1,0 +1,22 @@
+# 编译产物
+*.o
+server
+
+# 进程 PID 文件
+.srv.pid
+
+# 基准测试结果（运行时产物，不入库）
+benchmark/benchmark_results/
+
+# macOS
+.DS_Store
+
+# 构建目录
+build/
+cmake-build-*/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo

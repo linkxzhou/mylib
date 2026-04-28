@@ -1,0 +1,34 @@
+# Bazel
+bazel-*
+bazel-bin/
+bazel-out/
+bazel-testlogs/
+MODULE.bazel.lock
+
+# Build outputs
+*_echo_server
+*.o
+*.so
+*.dylib
+*.a
+*.lo
+*.la
+
+# Logs and temp files
+logs/
+*.log
+*.tmp
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# CMake
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json

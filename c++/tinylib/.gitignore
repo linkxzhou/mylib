@@ -1,0 +1,28 @@
+# Build artifacts
+*.o
+*.a
+*.so
+*.dylib
+
+# Binaries
+/test_functionality
+/test_compile
+/tests/unit/run_tests
+
+# Coverage
+*.gcno
+*.gcda
+coverage.info
+coverage-html/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# macOS
+.DS_Store
+
+# Temp
+/tmp/

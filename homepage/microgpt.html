@@ -20,12 +20,12 @@ body { background:var(--bg); color:var(--text); font-family:var(--mono); min-hei
   position:fixed; inset:0; z-index:9999; pointer-events:none; opacity:0.03;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-header { padding:1.5rem 2rem 1rem; border-bottom:var(--bdr); display:flex; align-items:baseline; gap:1.5rem; flex-wrap:wrap; }
+header { padding:1.5rem 20px 1rem; border-bottom:var(--bdr); display:flex; align-items:baseline; gap:1.5rem; flex-wrap:wrap; }
 header h1 { font-family:var(--sans); font-size:1.6rem; font-weight:700; color:var(--accent); letter-spacing:-0.03em; }
 header .tag { font-size:0.7rem; color:var(--text-dim); background:var(--surface2); padding:0.25rem 0.6rem; border-radius:3px; border:var(--bdr); }
-.container { max-width:1200px; margin:0 auto; padding:1.5rem 2rem 3rem; display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+.container { max-width:100%; margin:0 auto; padding:1.5rem 20px 3rem; display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
 @media (max-width:800px) { .container { grid-template-columns:1fr; } }
-.dataset-tabs { max-width:1200px; margin:0 auto; padding:1rem 2rem 0; display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; }
+.dataset-tabs { max-width:100%; margin:0 auto; padding:1rem 20px 0; display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; }
 .dataset-tabs .tabs-label { font-size:0.65rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.08em; margin-right:0.5rem; padding:0.45rem 0; }
 .dataset-select {
   font-family:var(--mono); font-size:0.8rem; font-weight:500;
@@ -153,7 +153,7 @@ header .tag { font-size:0.7rem; color:var(--text-dim); background:var(--surface2
 }
 /* ===== 页面级 Tab 切换 ===== */
 .page-tabs {
-  max-width:1200px; margin:0 auto; padding:1rem 2rem 0;
+  max-width:100%; margin:0 auto; padding:1rem 20px 0;
   display:flex; gap:0.5rem; border-bottom:var(--bdr);
 }
 .page-tab {
@@ -167,7 +167,7 @@ header .tag { font-size:0.7rem; color:var(--text-dim); background:var(--surface2
 .page-content { display:none; }
 .page-content.active { display:block; }
 /* ===== 代码海报样式 ===== */
-.code-poster { max-width:1200px; margin:0 auto; padding:1.5rem 2rem 3rem; }
+.code-poster { max-width:100%; margin:0 auto; padding:1.5rem 20px 3rem; }
 .code-poster .poster-header {
   text-align:center; margin-bottom:24px; padding-bottom:18px; border-bottom:1px solid var(--border);
 }
@@ -319,7 +319,7 @@ header .tag { font-size:0.7rem; color:var(--text-dim); background:var(--surface2
 
 <!-- 推理演练场 -->
 <div class="infer-section" id="inferSection">
-  <div style="max-width:1200px;margin:0 auto;padding:0 2rem 3rem;">
+<div style="max-width:100%;margin:0 auto;padding:0 20px 3rem;">
     <div class="card">
       <div class="card-head" style="font-size:0.95rem;text-transform:none;letter-spacing:0;">
         推理演练场

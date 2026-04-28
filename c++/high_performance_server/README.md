@@ -4,7 +4,7 @@
 
 ## 项目概览
 
-本项目包含以下 9 种网络框架的实现：
+本项目包含以下 10 种网络框架的实现：
 
 | 框架 | 类型 | C++ 标准 | 特点 | 代表的开源项目 |
 |------|------|----------|------|----------------|
@@ -17,8 +17,7 @@
 | **Wangle** | 异步 | C++17 | Facebook 开源、Pipeline 架构 | Proxygen, McRouter, Facebook Services |
 | **Proxygen** | HTTP 专用 | C++17 | Facebook HTTP 库 | Facebook Web Services, Instagram API |
 | **Mongoose** | 嵌入式 | C++11 | 轻量级、易集成 | ESP32 项目, IoT 设备, 嵌入式 Web 服务器 |
-
-## 各框架详细架构
+| **libco** | 协程 | C++11 | 腾讯开源协程库、Linux x86-64 适用 | WeChat 后台服务、协程网络服务 |
 
 ## 各框架详细架构
 
@@ -579,12 +578,14 @@ flowchart TD
 
 ## 性能对比
 
+> 说明：以下图表为示例参考数据，用于展示不同框架的典型性能区间，不代表本机实测结果。实际性能取决于 OS、CPU、内存、编译选项、依赖版本和并发参数。请使用 `benchmark/scripts/run_all.sh` 在目标环境中生成真实数据。
+
 ```mermaid
 xychart-beta
     title "Performance Comparison (Requests/sec)"
-    x-axis ["libevent", "libev", "libuv", "Boost.Asio", "ACE", "Seastar", "Wangle", "Proxygen", "Mongoose"]
+    x-axis ["libevent", "libev", "libuv", "Boost.Asio", "ACE", "Seastar", "Wangle", "Proxygen", "Mongoose", "libco"]
     y-axis "Requests per Second" 0 --> 100000
-    bar [25000, 30000, 28000, 22000, 18000, 80000, 35000, 40000, 15000]
+    bar [25000, 30000, 28000, 22000, 18000, 80000, 35000, 40000, 15000, 26000]
 ```
 
 ## 快速开始

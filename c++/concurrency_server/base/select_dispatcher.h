@@ -146,7 +146,7 @@ private:
             }
         }
         
-        if (events && EventType::WRITE) {
+        if (has_event(events, EventType::WRITE)) {
             if (add) {
                 FD_SET(fd, &master_write_set_);
             } else {
@@ -154,7 +154,7 @@ private:
             }
         }
         
-        if (events && EventType::ERROR) {
+        if (has_event(events, EventType::ERROR)) {
             if (add) {
                 FD_SET(fd, &master_error_set_);
             } else {

@@ -1,3 +1,5 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
 package(default_visibility = ["//visibility:public"])
 
 cc_binary(
@@ -8,13 +10,8 @@ cc_binary(
         "-O2",
         "-Wall",
     ],
-    linkopts = [
-        "-lwangle",
-        "-lfolly",
-        "-lglog",
-        "-lgflags",
-        "-ldouble-conversion",
+    deps = [
+        "//common:common",
+        "@system_facebook_cpp//:wangle",
     ],
-    includes = ["/opt/homebrew/include"],
-    deps = [],
 )

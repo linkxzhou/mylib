@@ -20,6 +20,6 @@ logs/
 *.swp
 *.swo
 
-# 忽略文档
-*.md
-README*
+# 保留文档
+# *.md
+# README*

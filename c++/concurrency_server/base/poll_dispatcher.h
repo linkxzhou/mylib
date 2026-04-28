@@ -156,13 +156,13 @@ private:
         if (has_event(events, EventType::READ)) {
             poll_events |= POLLIN;
         }
-        if (events && EventType::WRITE) {
+        if (has_event(events, EventType::WRITE)) {
             poll_events |= POLLOUT;
         }
-        if (events && EventType::ERROR) {
+        if (has_event(events, EventType::ERROR)) {
             poll_events |= POLLERR;
         }
-        if (events && EventType::HANGUP) {
+        if (has_event(events, EventType::HANGUP)) {
             poll_events |= POLLHUP;
         }
         

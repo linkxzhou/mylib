@@ -60,7 +60,7 @@ public:
             change_list.push_back(change_event);
         }
         
-        if (events && EventType::WRITE) {
+        if (has_event(events, EventType::WRITE)) {
             struct kevent change_event;
             EV_SET(&change_event, fd, EVFILT_WRITE, EV_ADD | EV_ENABLE, 0, 0, nullptr);
             change_list.push_back(change_event);
@@ -98,7 +98,7 @@ public:
             change_list.push_back(change_event);
         }
         
-        if (old_events && EventType::WRITE) {
+        if (has_event(old_events, EventType::WRITE)) {
             struct kevent change_event;
             EV_SET(&change_event, fd, EVFILT_WRITE, EV_DELETE, 0, 0, nullptr);
             change_list.push_back(change_event);
@@ -111,7 +111,7 @@ public:
             change_list.push_back(change_event);
         }
         
-        if (events && EventType::WRITE) {
+        if (has_event(events, EventType::WRITE)) {
             struct kevent change_event;
             EV_SET(&change_event, fd, EVFILT_WRITE, EV_ADD | EV_ENABLE, 0, 0, nullptr);
             change_list.push_back(change_event);
@@ -143,7 +143,7 @@ public:
             change_list.push_back(change_event);
         }
         
-        if (events && EventType::WRITE) {
+        if (has_event(events, EventType::WRITE)) {
             struct kevent change_event;
             EV_SET(&change_event, fd, EVFILT_WRITE, EV_DELETE, 0, 0, nullptr);
             change_list.push_back(change_event);

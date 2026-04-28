@@ -1,47 +1,37 @@
-# 使用官方的 CentOS 作为基础镜像
-FROM centos:7
+# 使用多阶段构建，使用 Ubuntu 22.04
+FROM ubuntu:22.04 AS builder
 
-# 替换为阿里云镜像源解决网络问题
-RUN sed -i 's|^mirrorlist=|#mirrorlist=|g' /etc/yum.repos.d/CentOS-*.repo && \
-    sed -i 's|^#baseurl=http://mirror.centos.org|baseurl=https://mirrors.aliyun.com|g' /etc/yum.repos.d/CentOS-*.repo
-
-# 更新包列表并安装必要的工具和依赖库
-RUN yum update -y && yum groupinstall -y "Development Tools" && \
-    yum install -y \
-    gcc-c++ \
-    make \
+# 安装构建依赖
+RUN apt-get update && apt-get install -y \
+    build-essential \
     cmake \
     git \
     wget \
-    openssl-devel \
-    zlib-devel \
-    libevent-devel \
-    libev-devel \
-    libuv-devel \
-    boost-devel \
-    glog-devel \
-    gflags-devel \
-    double-conversion-devel \
-    fmt-devel \
-    && yum clean all
+    libevent-dev \
+    libev-dev \
+    libuv1-dev \
+    libboost-all-dev \
+    libglog-dev \
+    libgflags-dev \
+    libfmt-dev \
+    && rm -rf /var/lib/apt/lists/*
 
-# 安装 EPEL 仓库以获取更多包
-RUN yum install -y epel-release
-
-# 设置工作目录
 WORKDIR /app
-
-# 复制源代码到容器中
 COPY . .
+RUN chmod +x build_all_bazel.sh && ./build_all_bazel.sh
 
-# 运行构建脚本生成所有 Makefiles
-RUN chmod +x build_all.sh && ./build_all.sh
+# 运行阶段
+FROM ubuntu:22.04
+RUN apt-get update && apt-get install -y \
+    libevent-2.1-7 \
+    libev4 \
+    libuv1 \
+    libboost-system1.74.0 \
+    libglog0v5 \
+    && rm -rf /var/lib/apt/lists/*
 
-# 编译所有可用的服务器
-RUN make clean && make || true
+WORKDIR /app
+COPY --from=builder /app/bazel-bin/ .
 
-# 暴露默认端口
 EXPOSE 8080
-
-# 设置默认命令 - 运行 libevent 服务器（最兼容的选择）
 CMD ["./libevent/libevent_echo_server"]

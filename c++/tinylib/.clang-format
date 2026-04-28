@@ -1,0 +1,20 @@
+# .clang-format
+BasedOnStyle:     Google
+Language:         Cpp
+Standard:         Cpp11
+
+IndentWidth:      2
+TabWidth:         2
+UseTab:           Never
+ColumnLimit:      80
+
+AccessModifierOffset:                  -1
+AllowShortFunctionsOnASingleLine:      InlineOnly
+AllowShortIfStatementsOnASingleLine:   Never
+AllowShortLoopsOnASingleLine:          false
+BreakBeforeBraces:                     Attach
+DerivePointerAlignment:                false
+PointerAlignment:                      Left
+SpaceBeforeParens:                     ControlStatements
+SortIncludes:                          true
+IncludeBlocks:                         Preserve

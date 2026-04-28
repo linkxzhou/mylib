@@ -1,0 +1,25 @@
+name: sanitizer
+
+on:
+  schedule:
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+jobs:
+  asan-ubsan:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: bazel-contrib/setup-bazel@0.9.1
+        with:
+          bazelisk-cache: true
+          disk-cache: true
+          repository-cache: true
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libevent-dev libev-dev libuv1-dev libboost-all-dev libace-dev
+      - name: Run ASan build
+        run: bazel build --config=asan //...
+      - name: Run UBSan build
+        run: bazel build --config=ubsan //...
