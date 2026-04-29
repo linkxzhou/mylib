@@ -1,0 +1,33 @@
+# 核心依赖（必须）
+torch>=2.0.0
+numpy>=1.24.0
+
+# Tokenizer 训练
+tokenizers>=0.15.0
+transformers>=4.35.0
+
+# 图像处理（VLM 阶段）
+Pillow>=9.0.0
+torchvision>=0.15.0
+
+# 数据格式（可选）
+pandas>=2.0.0
+pyarrow>=12.0.0
+
+# API 服务（可选）
+fastapi>=0.100.0
+uvicorn>=0.23.0
+python-multipart>=0.0.6
+pydantic>=2.0.0
+
+# Web UI（可选）
+gradio>=4.0.0
+
+# 高效权重格式（可选）
+safetensors>=0.4.0
+
+# 系统信息（macOS 外可选）
+# psutil>=5.9.0
+
+# 开发工具
+# pytest>=7.0.0
