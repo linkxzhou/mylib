@@ -1,0 +1,18 @@
+# 可选重型依赖（按需安装）
+
+# HuggingFace 本地模型（LLM / Embedding / Reranker）
+transformers>=4.44.0
+torch>=2.0.0
+sentencepiece>=0.2.0
+accelerate>=0.30.0
+
+# 图像处理
+pillow>=10.4.0
+numpy>=1.26.4
+tqdm>=4.66.4
+
+# 搜索工具
+duckduckgo-search>=5.3.1
+
+# 网页爬取
+crawl4ai>=0.4.24
