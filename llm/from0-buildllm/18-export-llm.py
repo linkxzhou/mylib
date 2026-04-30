@@ -97,7 +97,19 @@ def export_to_hf_format(
 
     try:
         from safetensors.torch import save_file
-        save_file(state, str(Path(output_dir) / "model.safetensors"))
+        # tie_word_embeddings 时 lm_head.weight 与 embed_tokens.weight 共享同一 tensor
+        # safetensors 不允许保存共享 tensor，需要将共享的 tensor 解绑（clone）
+        state_deduped = {}
+        seen_data_ptrs = {}
+        for k, v in state.items():
+            ptr = v.data_ptr()
+            if ptr in seen_data_ptrs:
+                # 已经有同地址的 tensor，clone 一份避免共享
+                state_deduped[k] = v.clone()
+            else:
+                seen_data_ptrs[ptr] = k
+                state_deduped[k] = v
+        save_file(state_deduped, str(Path(output_dir) / "model.safetensors"))
         log.info("权重以 safetensors 格式保存")
     except ImportError:
         torch.save(state, str(Path(output_dir) / "pytorch_model.bin"))

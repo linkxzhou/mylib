@@ -57,6 +57,7 @@ def parse_args():
     p.add_argument("--port",          type=int, default=7860)
     p.add_argument("--max_new_tokens",type=int, default=256)
     p.add_argument("--temperature",   type=float, default=0.7)
+    p.add_argument("--smoke",         action="store_true", help="smoke test（只验证 import）")
     p.add_argument("--top_p",         type=float, default=0.9)
     p.add_argument("--max_history",   type=int, default=6, help="保留最近几轮对话")
     p.add_argument("--demo",          action="store_true", help="随机模型 demo 模式")
@@ -207,6 +208,15 @@ def build_ui(engine, model_info: str):
 def main():
     args = parse_args()
     log  = setup_logging()
+
+    if args.smoke:
+        log.info("=== 17-chat-ui.py smoke test ===")
+        from llm_from0.model_config import get_llm_config
+        cfg = get_llm_config("tiny")
+        log.info(f"  [OK] 模块导入正常, LLMConfig={cfg.hidden_size}H")
+        print("\n[OK] 17-chat-ui.py smoke test 通过\n")
+        return
+
     dev_str, _, _, _ = detect_device()
     device = torch.device(dev_str)
 

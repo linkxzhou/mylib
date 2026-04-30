@@ -45,7 +45,17 @@ def export_vlm(vlm: VLM, output_dir: str, tokenizer_dir: str = "",
     state = {k: v.to(target_dtype) for k, v in vlm.llm.state_dict().items()}
     try:
         from safetensors.torch import save_file
-        save_file(state, str(llm_dir / "model.safetensors"))
+        # 解绑共享 tensor（tie_word_embeddings 时 lm_head.weight 与 embed_tokens.weight 共享）
+        seen_ptrs = {}
+        state_deduped = {}
+        for k, v in state.items():
+            ptr = v.data_ptr()
+            if ptr in seen_ptrs:
+                state_deduped[k] = v.clone()
+            else:
+                seen_ptrs[ptr] = k
+                state_deduped[k] = v
+        save_file(state_deduped, str(llm_dir / "model.safetensors"))
     except ImportError:
         torch.save(state, str(llm_dir / "pytorch_model.bin"))
 

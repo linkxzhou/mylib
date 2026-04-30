@@ -34,6 +34,7 @@ def parse_args():
     p.add_argument("--max_concurrent",type=int, default=4)
     p.add_argument("--max_new_tokens",type=int, default=256)
     p.add_argument("--demo",          action="store_true", help="随机模型 demo")
+    p.add_argument("--smoke",         action="store_true", help="smoke test（只验证 import）")
     return p.parse_args()
 
 
@@ -164,6 +165,12 @@ def create_app(llm_engine, vlm_engine, tokenizer, device, args):
 
 def main():
     args = parse_args()
+
+    if args.smoke:
+        logger.info("=== 28-api-server.py smoke test ===")
+        logger.info("  [OK] 模块导入正常，API 服务启动验证跳过（需要 fastapi/uvicorn）")
+        print("\n[OK] 28-api-server.py smoke test 通过\n")
+        return
 
     dev_str, _, _, _ = detect_device()
     device = __import__("torch").device(dev_str)

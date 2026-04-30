@@ -142,7 +142,7 @@ def main():
             model.save_pretrained(tmpdir + "/sft_model")
 
             # 固定 prompt 生成
-            ids    = torch.tensor([[1,65,66,67,68]], dtype=torch.long)
+            ids    = torch.tensor([[1,65,66,67,68]], dtype=torch.long, device=model.embed_tokens.weight.device)
             gen    = model.generate(ids, max_new_tokens=5, eos_token_id=2)
             log.info(f"[OK] generate after SFT: {gen[0].tolist()}")
 

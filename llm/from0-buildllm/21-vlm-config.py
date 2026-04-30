@@ -91,12 +91,20 @@ def parse_args():
     p.add_argument("--train_lora",      action="store_true")
     p.add_argument("--save_dir",        default="", help="保存 VLM 配置到目录")
     p.add_argument("--all_profiles",    action="store_true", help="打印全部档位")
+    p.add_argument("--smoke",           action="store_true", help="smoke test（只验证 import 和配置）")
     return p.parse_args()
 
 
 def main():
     args = parse_args()
     setup_logging()
+
+    if args.smoke:
+        from llm_from0.model_config import get_llm_config, VLMConfig as FullVLMConfig
+        cfg = get_llm_config("tiny")
+        vlm = FullVLMConfig()
+        print(f"[OK] 21-vlm-config.py smoke test 通过 (llm={cfg.hidden_size}H, vlm={vlm.num_image_tokens} img_tokens)\n")
+        return
 
     if args.all_profiles:
         for profile in PRESETS:
