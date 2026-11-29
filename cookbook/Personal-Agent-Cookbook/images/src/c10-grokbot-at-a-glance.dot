@@ -1,0 +1,33 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 10-0  Grok Bot 一图看懂：把上篇的原则落到产品里（据官方文档整理）"; labelloc=t; rankdir=TB; compound=true; nodesep=0.3; ranksep=0.5;
+subgraph cluster_cli { label="薄客户端（第 19 章）"; style="rounded,dashed"; color="#6B5C45";
+  d [label="桌面：macOS / Windows / Linux", fillcolor="#F3EEE4", color="#6B5C45"]; m [label="手机：iOS / Android", fillcolor="#F3EEE4", color="#6B5C45"]; x [label="X 上 @bot", fillcolor="#F3EEE4", color="#6B5C45"];
+}
+subgraph cluster_bots { label="有名字的 Bot：各自职责、对话与记忆（第 14 章）"; style="rounded,filled"; fillcolor="#EEEAE2"; color="#1E7A6B";
+  b1 [label="幕僚长", fillcolor="#FFFCF8"]; b2 [label="研究", fillcolor="#FFFCF8"]; b3 [label="工程复现", fillcolor="#FFFCF8"]; g [label="群聊 2–6 个 Bot · 交接仅文本", fillcolor="#FFFCF8"];
+}
+subgraph cluster_how { label="怎么做 / 何时做（第 15、16 章）"; style="rounded,filled"; fillcolor="#EEEAE2"; color="#2F4150";
+  sk [label="Skill（/ 调用）· Teach a task ≤10 分钟", fillcolor="#FFFCF8"]; rt [label="Routine：定时（≥5 分钟间隔）/ 事件触发", fillcolor="#FFFCF8"];
+}
+subgraph cluster_pc { label="账号级共享云电脑——不是安全边界（第 13 章）"; style="rounded,filled"; fillcolor="#E4F2EE"; color="#1E7A6B";
+  ws [label="/workspace 文件", fillcolor="#FFFCF8"]; br [label="浏览器与登录态", fillcolor="#FFFCF8"]; sc [label="每个 Bot 一块屏幕", fillcolor="#FFFCF8"];
+}
+subgraph cluster_edge { label="边界与扩展（第 13、18 章）"; style="rounded,dashed"; color="#5A6A78";
+  cn [label="连接器 / 插件（账号级）", fillcolor="#EEEAE2", color="#2F4150"]; ap [label="审批卡 · Auto-review · 接管 · 安全密钥请求", fillcolor="#F1E8E3", color="#7A5348"]; lc [label="本机执行（可选，默认每次询问）", fillcolor="#FFFCF8"];
+}
+m -> b2 [ltail=cluster_cli, lhead=cluster_bots];
+b2 -> sk [ltail=cluster_bots, lhead=cluster_how];
+sk -> br [ltail=cluster_how, lhead=cluster_pc];
+br -> ap [ltail=cluster_pc, lhead=cluster_edge];
+
+}

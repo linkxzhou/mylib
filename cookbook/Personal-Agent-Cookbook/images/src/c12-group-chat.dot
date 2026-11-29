@@ -1,0 +1,22 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 12-1  群聊里的分工与交接（示意）"; labelloc=t;
+you [label="你：描述共同目标\n并指定下一步负责人", fillcolor="#F3EEE4", color="#6B5C45"];
+subgraph cluster_g { label="群聊（2–6 个 Bot）"; style="rounded,filled"; fillcolor="#EEEAE2"; color="#2F4150";
+ r [label="@Researcher\n收集资料、每条带链接"]; w [label="@Writer\n写成发布草稿"]; v [label="@Reviewer\n对照来源，只列阻塞问题"];
+}
+dm [label="私聊交接（图片等富内容）\n群内 Bot 交接消息目前仅文本", fillcolor="#F3EEE4", color="#6B5C45"];
+out [label="草稿（不发布）", fillcolor="#E4F2EE", color="#1E7A6B"];
+you -> r; r -> w [label="交接"]; w -> v [label="交接"]; v -> out; w -> dm [style=dashed]; dm -> v [style=dashed];
+note [label="审批卡、密钥/登录请求、邮件与 Slack 草稿\n不会出现在群聊里", shape=note, fillcolor="#F1EEE6", color="#5A6A78"];
+
+}

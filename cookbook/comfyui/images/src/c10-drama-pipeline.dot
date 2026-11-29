@@ -1,0 +1,26 @@
+digraph G {
+graph [fontname="Hiragino Sans GB", fontsize=15, fontcolor="#16294A", bgcolor="#F6F9FD",
+  pad=0.42, nodesep=0.42, ranksep=0.58, dpi=150, splines=true,
+  rankdir=TB, outputorder=edgesfirst, labeljust=c, labelloc=t];
+node [fontname="Hiragino Sans GB", fontsize=12, fontcolor="#16294A", shape=box,
+  style="rounded,filled", fillcolor="#FFFFFF", color="#2B6CB0",
+  penwidth=1.15, margin="0.22,0.13"];
+edge [fontname="Hiragino Sans GB", fontsize=10, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.1, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 10-1　AI 短剧从视觉圣经到成片的流水线（本书资产目录约定）"; labelloc=t;
+bible [label="00_bible\n三视图 / 服装 / 表情锚点\nQwen-Image-Edit-2511 多角度", fillcolor="#F3F0E8", color="#6B5C45"];
+keys [label="01_keyframes\n分镜首帧 / 尾帧\nCreate List 或 batch.py + 固定 seed", fillcolor="#EAF1FA", color="#2B6CB0"];
+clips [label="02_clips\nWan2.2 FLF2V / VACE\nlength-1 需被 4 整除", fillcolor="#E4F0FB", color="#2B6CB0", penwidth=2.0];
+post [label="03_masks + 04_audio\nSAM 3.1 文本分割抠像\nACE-Step 1.5 本地 BGM", fillcolor="#EAF1FA", color="#2B6CB0"];
+paid [label="商业闭源 API 对照\n按次扣积分 · 素材需上传出网\n仅作客观对照，不承诺一致性成功率", fillcolor="#F1E8E3", color="#7A5348"];
+{ rank=same; post; paid; }
+export [label="05_export\nVHS Video Combine\nMP4 + repro 归档", fillcolor="#E4F0FB", color="#2B6CB0"];
+bible -> keys;
+keys -> clips;
+clips -> post [label="本地开源链路"];
+clips -> paid [style=dashed, label="可选切换"];
+post -> export;
+
+}

@@ -1,0 +1,22 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 3-3  任务队列 vs 持久化工作流（durable workflow）：崩溃之后从哪里继续？"; labelloc=t; rankdir=LR; nodesep=0.25;
+subgraph cluster_q { label="普通任务队列"; style="rounded,dashed"; color="#7A5348";
+  q1 [label="步骤 1 ✓"]; q2 [label="步骤 2 ✓"]; q3 [label="步骤 3 ✗ 基础设施故障", fillcolor="#F1E8E3", color="#7A5348"]; qr [label="重启后：步骤 1、2、3 全部重放\n（重复发邮件？重复下单？）", fillcolor="#F1E8E3", color="#7A5348"];
+  q1 -> q2 -> q3 -> qr;
+}
+subgraph cluster_w { label="持久化工作流（如开源的 Temporal）"; style="rounded,filled"; fillcolor="#E4F2EE"; color="#1E7A6B";
+  w1 [label="步骤 1 ✓", fillcolor="#FFFCF8"]; w2 [label="步骤 2 ✓", fillcolor="#FFFCF8"]; w3 [label="步骤 3 ✗ 故障", fillcolor="#F1E8E3", color="#7A5348"]; wr [label="安全重试：直接从步骤 3 继续\n子智能体也各自是持久化工作流", fillcolor="#E4F2EE", color="#1E7A6B"];
+  w1 -> w2 -> w3 -> wr;
+}
+
+}

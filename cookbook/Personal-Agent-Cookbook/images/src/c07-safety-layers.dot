@@ -1,0 +1,22 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 7-1  让人敢把长任务交出去：安全的几道防线"; labelloc=t;
+in [label="输入", fillcolor="#F3EEE4", color="#6B5C45"];
+u1 [label="来自你的指令", fillcolor="#FFFCF8"]; u2 [label="不可信输入：收件箱邮件、\n来路不明的 webhook、网页内容", fillcolor="#F1E8E3", color="#7A5348"];
+p [label="不把不可信输入当作用户指令\n（防提示注入：行业仍有大量工作）", fillcolor="#F1E8E3", color="#7A5348"];
+vm [label="独立、隔离的机器\n不弄脏你的电脑", fillcolor="#E4F2EE", color="#1E7A6B"];
+ar [label="Auto review：另一个模型\n检查每一条要执行的命令", fillcolor="#E4F2EE", color="#1E7A6B", penwidth=2.0];
+irr [label="不可撤销动作（发邮件、发消息）\n先给你可编辑的草稿", fillcolor="#F3EEE4", color="#6B5C45"];
+sec [label="密码等机密放在模型对话之外\n（专用登录表单 / 密码管理器）", fillcolor="#EEEAE2", color="#2F4150"];
+in -> u1; in -> u2 -> p; u1 -> vm; p -> vm; vm -> ar -> irr; ar -> sec [style=dashed];
+
+}

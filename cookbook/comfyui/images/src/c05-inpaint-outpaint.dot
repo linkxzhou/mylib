@@ -1,0 +1,28 @@
+digraph G {
+graph [fontname="Hiragino Sans GB", fontsize=15, fontcolor="#16294A", bgcolor="#F6F9FD",
+  pad=0.42, nodesep=0.42, ranksep=0.58, dpi=150, splines=true,
+  rankdir=TB, outputorder=edgesfirst, labeljust=c, labelloc=t];
+node [fontname="Hiragino Sans GB", fontsize=12, fontcolor="#16294A", shape=box,
+  style="rounded,filled", fillcolor="#FFFFFF", color="#2B6CB0",
+  penwidth=1.15, margin="0.22,0.13"];
+edge [fontname="Hiragino Sans GB", fontsize=10, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.1, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 5-1　局部重绘与扩图：差别只在遮罩来源（据 S12）"; labelloc=t;
+load [label="Load Image\n输入图 IMAGE", fillcolor="#F3F0E8", color="#6B5C45"];
+maskA [label="Mask Editor\nCopy / Paste Clipspace\nSave → MASK", fillcolor="#EAF1FA", color="#2B6CB0"];
+maskB [label="Pad Image for outpainting\nleft / top / right / bottom\nfeathering → image + MASK", fillcolor="#EAF1FA", color="#2B6CB0"];
+{ rank=same; maskA; maskB; }
+enc [label="VAE Encoder (for Inpainting)\npixels + vae + mask + grow_mask_by", fillcolor="#E4F0FB", color="#2B6CB0", penwidth=2.0];
+samp [label="KSampler\nlatent_image = LATENT", fillcolor="#EAF1FA", color="#2B6CB0"];
+out [label="VAE Decode → Save Image", fillcolor="#E4F0FB", color="#2B6CB0"];
+load -> maskA [label="局部重绘"];
+load -> maskB [label="扩图"];
+load -> enc [label="pixels"];
+maskA -> enc [label="MASK"];
+maskB -> enc [label="image + MASK"];
+enc -> samp;
+samp -> out;
+
+}

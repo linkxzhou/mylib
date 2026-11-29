@@ -1,0 +1,26 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 2-2  让 always-on agent 成为可能的六个模型能力"; labelloc=t;
+ranksep=0.7; nodesep=0.45;
+c [label="一切皆电脑\nEverything is computer", shape=ellipse, fillcolor="#E4F2EE", color="#1E7A6B", penwidth=2.0, fontsize=16, width=3.6];
+k1 [label="① 长时间遵循指令\n配合压缩可跑数小时/数天"];
+k2 [label="② 交给子智能体\n新鲜上下文 ≈ 无限上下文"];
+k3 [label="③ 工具调用可靠\n幻觉“基本不再被讨论”*"];
+k4 [label="④ 强工具：shell、文件、\n整台 Linux 电脑、computer use"];
+k5 [label="⑤ 信息存进文件\n模型擅长用命令检索"];
+k6 [label="⑥ 演示一次\n→ skill / 记忆 / routine"];
+{rank=same; k1; k2; k3; k4; k5; k6;}
+c -> k1; c -> k2; c -> k3; c -> k4; c -> k5; c -> k6;
+note [label="* 这是一种判断，并非已证实的结论", shape=plaintext, fontsize=11, fillcolor="#F6F3EC"];
+k3 -> note [style=invis];
+
+}

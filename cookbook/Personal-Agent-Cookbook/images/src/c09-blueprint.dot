@@ -1,0 +1,26 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 9-1  自己搭一个 personal agent 的参考架构（本书综合整理，非任何产品的实际实现）"; labelloc=t; rankdir=TB; compound=true;
+subgraph cluster_in { label="入口"; style="rounded,dashed"; color="#6B5C45";
+  i1 [label="聊天客户端", fillcolor="#F3EEE4", color="#6B5C45"]; i2 [label="Webhook / 邮件 / Slack", fillcolor="#F3EEE4", color="#6B5C45"]; i3 [label="Cron（routine）", fillcolor="#F3EEE4", color="#6B5C45"];
+  {rank=same; i1 -> i2 -> i3 [style=invis, weight=100];}
+}
+gate [label="输入网关\n标注来源可信度\n去重 · 优先级", shape=hexagon, fillcolor="#FFFCF8"];
+subgraph cluster_srv { label="服务端"; style="rounded,filled"; fillcolor="#EEEAE2"; color="#1E7A6B";
+  wf [label="持久化工作流引擎", fillcolor="#FFFCF8"]; loop [label="主 Agent loop\n（稀疏上下文）", fillcolor="#E4F2EE", color="#1E7A6B", penwidth=2.0]; sub [label="子智能体池", fillcolor="#FFFCF8"];
+  mem [label="记忆：profile.md · logs/ · scratch/", shape=folder, fillcolor="#FFFCF8"]; reg [label="工具注册表\n只把名字放进提示\n按需读取 schema", shape=folder, fillcolor="#FFFCF8"];
+  rev [label="Auto review + 审批卡", fillcolor="#F1E8E3", color="#7A5348"];
+}
+vm [label="隔离 VM / 沙箱\n文件 · shell · 浏览器\n快照与休眠", fillcolor="#E4F2EE", color="#1E7A6B"];
+i1 -> gate [ltail=cluster_in]; gate -> wf -> loop; loop -> sub; loop -> mem [dir=both, style=dashed]; loop -> reg [style=dashed]; sub -> rev -> vm;
+
+}

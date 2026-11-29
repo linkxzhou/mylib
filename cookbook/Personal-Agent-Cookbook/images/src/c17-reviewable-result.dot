@@ -1,0 +1,20 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 17-1  可审查交付物的五段结构"; labelloc=t;
+rankdir=LR;
+r [label="交付物", shape=folder, fillcolor="#E4F2EE", color="#1E7A6B"];
+a [label="1 源系统里查到的事实"]; b [label="2 假设 / 推断"]; c [label="3 已完成的动作"];
+d [label="4 等待审批的动作", fillcolor="#F3EEE4", color="#6B5C45"]; e [label="5 未决问题"];
+r -> {a b c d e};
+ev [label="证据：源链接 · 截图 · 带时区的时间戳\n输入输出文件名 · 动作日志 · 无法核实清单", shape=note, fillcolor="#F1EEE6", color="#5A6A78"];
+
+}

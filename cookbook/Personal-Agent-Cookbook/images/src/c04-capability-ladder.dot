@@ -1,0 +1,22 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 4-2  能力阶梯：先试最便宜、最可靠的办法，再一级级往上爬"; labelloc=t; rankdir=BT; nodesep=0.3;
+l1 [label="① 对话里已经知道的", fillcolor="#E4F2EE", color="#1E7A6B"];
+l2 [label="② 插件 / MCP 服务器 / API\n（例：从 Plaid 拉银行信息）", fillcolor="#E4F2EE", color="#1E7A6B"];
+l3 [label="③ 网页搜索\n（例：昨晚的比赛比分）"];
+l4 [label="④ 在电脑上打开浏览器"];
+l5 [label="⑤ 动用整个桌面\n写脚本、跑命令、造东西", fillcolor="#F3EEE4", color="#6B5C45"];
+l6 [label="⑥ 全部失败 → 才去打扰用户\n请求输入或批准", fillcolor="#F1E8E3", color="#7A5348"];
+l1 -> l2 -> l3 -> l4 -> l5 -> l6;
+cost [label="越往上：越贵、越慢、越不稳定", shape=plaintext, fillcolor="#FFFCF8", fontsize=12];
+
+}

@@ -1,0 +1,19 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 5-3  趁缓存还热，先把长对话压缩好"; labelloc=t; rankdir=LR;
+a [label="长对话\n> 100k token"]; b [label="用户离开", fillcolor="#F3EEE4", color="#6B5C45"];
+c [label="缓存窗口仍热\n（几分钟到约一小时，\n依提供商而定）", shape=diamond, fillcolor="#FFFCF8"];
+d [label="立即压缩\n（所有压缩都有损）", fillcolor="#E4F2EE", color="#1E7A6B"];
+e [label="30 分钟后用户回来\n从便宜得多的摘要继续", fillcolor="#E4F2EE", color="#1E7A6B", penwidth=2.0];
+a -> b -> c -> d -> e;
+
+}

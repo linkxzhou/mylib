@@ -1,0 +1,30 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 3-1  “永远在线”其实是“随叫随到”：睡眠与唤醒（† 更具体的细节待核实）"; labelloc=t; rankdir=LR;
+nodesep=0.45; ranksep=0.65;
+s0 [label="服务器 Agent：睡眠\n电脑：睡眠", fillcolor="#E8E4DC", color="#6B7380"];
+w [label="消息 / 触发器到达", fillcolor="#F3EEE4", color="#6B5C45"];
+s1 [label="加载该 Agent 全部状态\n（对话、记忆、routine）\n启动 agent loop", fillcolor="#E4F2EE", color="#1E7A6B", penwidth=2.0];
+q [label="需要浏览器\n或点屏幕？", shape=diamond, fillcolor="#FFFCF8"];
+s2 [label="需要时才启动电脑\n（Firecracker VM，可快照）\n† 快照原地恢复、登录态仍在", fillcolor="#E4F2EE", color="#1E7A6B"];
+s3 [label="用完后休眠：快照、停机\n† 空闲几分钟、不在一轮中途\n† 文件同步到云存储", fillcolor="#E8E4DC", color="#6B7380"];
+db [label="数据库 / 云存储\n持久化状态", shape=cylinder, fillcolor="#EEEAE2", color="#2F4150"];
+s0 -> w -> s1 -> q;
+q -> s2 [label="是"];
+q -> s3 [label="否，完成后"];
+s2 -> s3 [label="完成后"];
+s3 -> s0 [constraint=false];
+s1 -> db [dir=both, style=dashed];
+s3 -> db [style=dashed];
+{rank=same; s2; db;}
+
+}

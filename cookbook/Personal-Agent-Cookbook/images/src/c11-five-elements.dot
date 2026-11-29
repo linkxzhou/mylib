@@ -1,0 +1,19 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 11-2  一个好请求的五要素"; labelloc=t;
+rankdir=LR;
+task [label="一条任务消息", shape=ellipse, fillcolor="#F3EEE4", color="#6B5C45"];
+o [label="Outcome\n要完成什么"]; s [label="Sources\n用哪些应用 / 网站 / 文件"]; c [label="Constraints\n不许做什么、先问什么"];
+d [label="Deliverable\n交付什么格式"]; r [label="Review point\n在哪里停下等你"];
+task -> {o s c d r};
+
+}

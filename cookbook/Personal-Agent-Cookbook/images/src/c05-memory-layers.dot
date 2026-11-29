@@ -1,0 +1,21 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 5-2  记忆的分层：现在相关的留在“脑子里”，其余放在找得到的地方"; labelloc=t;
+m1 [label="核心事实（每次提示都带上）\n例：用户要求全小写", fillcolor="#E4F2EE", color="#1E7A6B", penwidth=2.0];
+m2 [label="按日期记录的对话日志 / 工作日志\n“我上周做了什么？”→ 自己去翻"];
+m3 [label="草稿式笔记（只活 30 分钟到 1 小时）"];
+m4 [label="其余一切：文件\n需要时用命令检索（grep 等）", fillcolor="#E4F2EE", color="#1E7A6B"];
+gc [label="事实的“垃圾回收”：\n决定哪些值得一直带着", shape=note, fillcolor="#FFFCF8"];
+m1 -> m2 -> m3 -> m4 [label="越往下越“冷”"];
+m1 -> gc [style=dotted, arrowhead=none];
+
+}

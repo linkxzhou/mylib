@@ -1,0 +1,19 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 15-2  Teach a task：示范 → 草稿 Skill → 补规则 → 换输入测试"; labelloc=t;
+rankdir=LR;
+a [label="一对一对话\n打开电脑视图"]; b [label="Teach a task\n先说明要演示的结果"];
+c [label="做一遍\n≤10 分钟，只录屏幕不录麦"]; d [label="停止录制\n得到 Skill 草稿"];
+e [label="补充：判断规则\n失败处理 · 审批边界", fillcolor="#F3EEE4", color="#6B5C45"]; f [label="安全样例测试\n再考虑排程", fillcolor="#E4F2EE", color="#1E7A6B"];
+a->b->c->d->e->f;
+
+}

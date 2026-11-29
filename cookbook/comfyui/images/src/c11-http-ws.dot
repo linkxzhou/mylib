@@ -1,0 +1,27 @@
+digraph G {
+graph [fontname="Hiragino Sans GB", fontsize=15, fontcolor="#16294A", bgcolor="#F6F9FD",
+  pad=0.42, nodesep=0.42, ranksep=0.58, dpi=150, splines=true,
+  rankdir=TB, outputorder=edgesfirst, labeljust=c, labelloc=t];
+node [fontname="Hiragino Sans GB", fontsize=12, fontcolor="#16294A", shape=box,
+  style="rounded,filled", fillcolor="#FFFFFF", color="#2B6CB0",
+  penwidth=1.15, margin="0.22,0.13"];
+edge [fontname="Hiragino Sans GB", fontsize=10, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.1, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 11-1　/prompt + /ws + /history + /view 的最小可靠闭环（据 S27）"; labelloc=t;
+client [label="客户端\n生成 client_id 与 prompt_id", fillcolor="#F3F0E8", color="#6B5C45"];
+submit [label="① POST /prompt\n提交 API 格式工作流", fillcolor="#EAF1FA", color="#2B6CB0"];
+ws [label="② WS /ws?clientId=...\n接收 executing 与二进制预览帧", fillcolor="#EAF1FA", color="#2B6CB0"];
+done [label="③ executing 且 node 为空\n表示执行完成", fillcolor="#E4F0FB", color="#2B6CB0"];
+hist [label="④ GET /history\n取输出清单", fillcolor="#EAF1FA", color="#2B6CB0"];
+view [label="⑤ GET /view\n取回图片字节", fillcolor="#EAF1FA", color="#2B6CB0"];
+{ rank=same; submit; ws; }
+{ rank=same; done; hist; view; }
+client -> submit;
+submit -> ws;
+ws -> done;
+done -> hist;
+hist -> view;
+
+}

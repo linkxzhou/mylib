@@ -1,0 +1,32 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 10-2  Grok Bot 运行模型：多个 Bot 共享一台账号级云端电脑"; labelloc=t;
+compound=true; newrank=true; nodesep=0.5; ranksep=0.65;
+user [label="你（桌面 / 手机 / X 上 @bot）", fillcolor="#F3EEE4", color="#6B5C45"];
+subgraph cluster_bots { label="你的 Bot 名单（各自有名字、职责、对话、记忆）"; style="rounded,dashed"; color="#5A6A78";
+  b1 [label="Bot A\n幕僚长", group=a]; b2 [label="Bot B\n研究", group=b]; b3 [label="Bot C\n工程复现", group=c];
+  {rank=same; b1 -> b2 -> b3 [style=invis, weight=100];}
+}
+subgraph cluster_pc { label="一台持久云端电脑（属于账号，不属于某个 Bot）"; style="rounded,filled"; fillcolor="#E4F2EE"; color="#1E7A6B";
+  s1 [label="屏幕 A", fillcolor="#FFFCF8", group=a]; s2 [label="屏幕 B", fillcolor="#FFFCF8", group=b]; s3 [label="屏幕 C", fillcolor="#FFFCF8", group=c];
+  {rank=same; s1 -> s2 -> s3 [style=invis, weight=100];}
+  shared [label="共享：浏览器 Cookie / 登录态 · /workspace 文件 · 终端凭证", fillcolor="#B7D6CF", color="#1E7A6B"];
+}
+conn [label="连接器 / 插件（账号级）\n结构化访问 Gmail、GitHub、Slack…", fillcolor="#EEEAE2", color="#2F4150"];
+local [label="你的本机电脑（可选）\n默认 Ask every time", fillcolor="#F1E8E3", color="#7A5348"];
+user -> b1; user -> b2; user -> b3;
+b1 -> s1; b2 -> s2; b3 -> s3;
+s1 -> shared [style=dotted, arrowhead=none]; s2 -> shared [style=dotted, arrowhead=none]; s3 -> shared [style=dotted, arrowhead=none];
+b3 -> conn [ltail=cluster_bots, label="优先", constraint=false];
+shared -> local [label="需开启并审批", style=dashed];
+
+}

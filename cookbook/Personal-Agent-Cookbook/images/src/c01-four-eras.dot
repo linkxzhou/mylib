@@ -1,0 +1,21 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 1-1  开发者与 AI 协作的四个时代"; labelloc=t; rankdir=LR;
+e1 [label="① 复制粘贴\n从聊天窗口拷代码\n到编辑器"];
+e2 [label="② 终端里的 Agent\n能改文件、跑命令\n简单的 harness"];
+e3 [label="③ 专用应用与并行\n多个 Agent、上云\n人审每条命令 = 瓶颈", fillcolor="#F3EEE4", color="#6B5C45"];
+e4 [label="④ Always-on Agent\n自己的电脑 · 自己的记忆\n在工作中学技能\n你睡觉它还在干", fillcolor="#E4F2EE", color="#1E7A6B", penwidth=2.0];
+e1 -> e2 -> e3 -> e4;
+h [label="人在循环中的位置：\n逐条批准 → 随时“引导”(steer)\n+ 自动审查(auto review)", shape=note, fillcolor="#E4F2EE", color="#1E7A6B"];
+e4 -> h [style=dashed, arrowhead=none];
+
+}

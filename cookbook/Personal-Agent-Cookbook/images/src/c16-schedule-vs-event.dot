@@ -1,0 +1,18 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 16-2  定时触发 vs 事件触发"; labelloc=t;
+subgraph cluster_a { label="定时（Schedule）"; style=rounded; color="#2F4150";
+ a1 [label="每个工作日 8:00"]; a2 [label="运行 Skill"]; a3 [label="无变化也会醒来\n每次都消耗用量", fillcolor="#F3EEE4", color="#6B5C45"]; a1->a2->a3; }
+subgraph cluster_b { label="事件（Cursor 账号集成：Slack / GitHub 等）"; style=rounded; color="#2F4150";
+ b1 [label="窄匹配规则\n#频道 + 关键词"]; b2 [label="运行 Skill"]; b3 [label="只在有事时运行\n避免“每条新消息”", fillcolor="#E4F2EE", color="#1E7A6B"]; b1->b2->b3; }
+
+}

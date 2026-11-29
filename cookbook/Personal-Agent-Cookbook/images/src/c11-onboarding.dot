@@ -1,0 +1,20 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 11-1  从安装到第一个结果（官方 Get started 流程）"; labelloc=t;
+rankdir=LR;
+a [label="① 下载桌面端\nmacOS / Windows / Linux"]; b [label="② Sign in with Cursor\n浏览器完成认证"];
+c [label="隐私检查\nLegacy Privacy Mode\n需先改设置", shape=diamond, fillcolor="#F1E8E3", color="#7A5348"];
+d [label="③ 首次引导\n后台准备云电脑"]; e [label="④ Meet a future teammate\n选建议或 Create your own"];
+f [label="⑤ 第一个任务\n五要素写清楚"]; g [label="⑥ 审阅结果\n点名长期偏好"]; h [label="Skill / Routine\n（稳定之后）", fillcolor="#E4F2EE"];
+a->b->c; c->d [label="通过"]; d->e->f->g->h;
+
+}

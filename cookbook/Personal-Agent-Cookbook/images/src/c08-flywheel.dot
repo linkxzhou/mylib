@@ -1,0 +1,23 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 8-1  模型与产品互相推动的飞轮：内循环（每天）与外循环（每隔数月）"; labelloc=t;
+subgraph cluster_i { label="内循环：产品团队每天"; style="rounded,filled"; fillcolor="#EEEAE2"; color="#1E7A6B";
+  f [label="Agent 出错", fillcolor="#F1E8E3", color="#7A5348"]; e [label="变成一条评测（eval）", fillcolor="#FFFCF8"]; x [label="修 harness / 提示 / 推理", fillcolor="#FFFCF8"]; v [label="在评测中确认修好", fillcolor="#FFFCF8"]; s [label="发布", fillcolor="#E4F2EE", color="#1E7A6B"];
+  f -> e -> x -> v -> s;
+}
+subgraph cluster_o { label="外循环：每隔一个月到数月"; style="rounded,filled"; fillcolor="#E4F2EE"; color="#1E7A6B";
+  t [label="训练新模型\nSFT：见过 harness 与工具\nRL：遵循指令、选对 skill、点对位置", fillcolor="#FFFCF8"]; c [label="在评测上爬升", fillcolor="#FFFCF8"]; d [label="放进产品\n带来新的能力跳跃", fillcolor="#E4F2EE", color="#1E7A6B", penwidth=2.0];
+  t -> c -> d;
+}
+e -> t [label="失败案例\n成为训练信号", style=dashed]; d -> f [label="新能力带来新失败", style=dashed];
+
+}
