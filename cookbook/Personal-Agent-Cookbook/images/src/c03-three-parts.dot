@@ -1,0 +1,27 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 3-2  系统的三个部分：触发器 → 服务器 → 电脑"; labelloc=t; rankdir=TB; compound=true;
+subgraph cluster_t { label="触发器（唤醒来源）"; style="rounded,dashed"; color="#6B5C45";
+  t1 [label="你直接发消息", fillcolor="#F3EEE4", color="#6B5C45"]; t2 [label="Slack / 邮件", fillcolor="#F3EEE4", color="#6B5C45"]; t3 [label="会议 / 电话", fillcolor="#F3EEE4", color="#6B5C45"]; t4 [label="Routine / 后台长任务完成", fillcolor="#F3EEE4", color="#6B5C45"];
+}
+router [label="Router\n去重 · 放入对话\n“要不要打扰用户？”", shape=hexagon, fillcolor="#FFFCF8"];
+subgraph cluster_s { label="服务器（厚服务端）"; style="rounded,filled"; fillcolor="#EEEAE2"; color="#1E7A6B";
+  queue [label="队列 / 持久化工作流", fillcolor="#FFFCF8"]; loop [label="Agent loop\n模型在循环中调用工具", fillcolor="#E4F2EE", color="#1E7A6B", penwidth=2.0]; store [label="数据库 / 存储", shape=cylinder, fillcolor="#FFFCF8"];
+}
+subgraph cluster_c { label="电脑（云端 Linux · Firecracker VM，Bot 间共享）"; style="rounded,filled"; fillcolor="#E4F2EE"; color="#1E7A6B";
+  f [label="文件", fillcolor="#FFFCF8"]; cmd [label="命令执行", fillcolor="#FFFCF8"]; chrome [label="Chrome 浏览器", fillcolor="#FFFCF8"]; vs [label="多块虚拟屏幕\n（每个 Bot 一块）", fillcolor="#FFFCF8"];
+}
+t1 -> router; t2 -> router; t3 -> router; t4 -> router;
+router -> queue -> loop -> store;
+loop -> cmd [lhead=cluster_c, label="工具调用"];
+
+}

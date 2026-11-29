@@ -1,46 +1,84 @@
-**/*.o
-**/*.d
-**/*.a
-**/*.bazel.lock
-**/bazel-*
-**/*.pprof
-**/*.test
-**/.DS_Store
-**/__pycache__
-**/build/*
-**/.env
-**/main
-**/benchmark
-**/c++/tinyhttpd/tinyhttpd
-**/simplejs/tests
-**/simplejs/example
-**/*.prof
-**/sjson/tests/JSONTestSuite
-**/rust/hypervisor/tinyemu
-**/target
-**/test
-**/hash
-**/*.dSYM
-**/concurrency_server/benchmark/benchmark_results
-**/concurrency_server/*.o
-**/concurrency_server/*_server
-**/high_performance_server/**/*_server
-**/sthread
-**/logs
-**/from0-buildllm/target
-**/from0-buildllm/outputs
-**/from0-buildllm/my_tokenizer
-**/from0-buildllm/models
-**/from0-buildllm/checkpoints
-**/from0-buildllm/cache
-**/from0-buildllm/datasets
-**/llm/apps/translation
-**/*.zip
-**/release
-**/simplejs_test
-**/simplejs
-**/idea
-**/Bayes
-**/test
-.thumbs
-.session_tmps
+# OS metadata and local scratch
+.DS_Store
+.thumbs/
+.session_tmps/
+
+# Secrets (keep shareable examples)
+.env
+.env.*
+!.env.example
+
+# Python environments and caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# JavaScript dependencies and build output
+node_modules/
+.next/
+
+# Compiled objects, libraries, debug and profiling output
+*.o
+*.a
+*.so
+*.dylib
+*.d
+*.dSYM/
+*.pprof
+*.prof
+*.test
+build/
+target/
+bazel-*
+
+# Known extensionless build products (not source directories)
+/c++/tinylib/tests/unit/run_tests
+/c++/simd/benchmark
+/c++/concurrency_server/server
+/c++/concurrency_server/tests/concurrency_test
+/c++/concurrency_server/benchmark/benchmark_results
+/c++/concurrency_server/*_server
+/c++/high_performance_server/**/*_server
+/c++/tinyhttpd/tinyhttpd
+/c++/simplejs/test_runner
+/c++/simplejs/test_runner_*
+/c++/simplejs/tests
+/c++/simplejs/example
+/c++/simplejs/simplejs_test
+
+# Downloaded test suites and project-local generated data
+/c++/sjson/tests/JSONTestSuite/
+/rust/hypervisor/tinyemu/
+/llm/from0-buildllm/outputs/
+/llm/from0-buildllm/my_tokenizer/
+/llm/from0-buildllm/models/
+/llm/from0-buildllm/checkpoints/
+/llm/from0-buildllm/cache/
+/llm/from0-buildllm/datasets/
+logs/
+*.zip
+
+# Editor / tool config, local archives and generated artifacts
+.vscode/
+.playwright-mcp/
+*.tgz
+/cookbook/**/*.pdf
+*.backup
+
+# Runtime scratch directories and logs
+# NOTE: `output/` is stale; `outputs/` is used by llm/from0-buildllm scripts.
+**/output/
+**/benchmark_results/
+*.log
+
+# Local agent / IDE tool folders
+.agents/
+.codebuddy/
+
+# Large local vendor checkouts and media (keep on disk, do not vendor)
+/thirdparty/
+/AI短剧/

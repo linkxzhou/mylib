@@ -1,0 +1,20 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 13-1  接入应用的优先顺序（Flavio Copes 建议的默认顺序）"; labelloc=t;
+rankdir=LR;
+p [label="① 连接器 / 插件\n结构化、稳定、通常更省用量", fillcolor="#E4F2EE", color="#1E7A6B"];
+a [label="② 官方 API / CLI\n可重复、可校验、易记录"];
+b [label="③ 云端浏览器\n无接口或天然可视的流程"];
+l [label="④ 本机电脑\n仅当数据只在本机", fillcolor="#F1E8E3", color="#7A5348"];
+p -> a -> b -> l [label="退而求其次"];
+
+}

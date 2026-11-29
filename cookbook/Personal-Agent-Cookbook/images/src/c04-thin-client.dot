@@ -1,0 +1,25 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 4-1  薄客户端、厚服务端：客户端与服务器之间只有一个工具 send_to_user"; labelloc=t; rankdir=LR;
+subgraph cluster_c { label="任意客户端"; style="rounded,dashed"; color="#5A6A78";
+  c1 [label="手机 App"]; c2 [label="桌面 App"]; c3 [label="邮件"]; c4 [label="Slack"];
+}
+tool [label="send_to_user\n（唯一的客户端-服务器工具）", shape=cds, fillcolor="#F3EEE4", color="#6B5C45"];
+subgraph cluster_s { label="服务器上的重工具"; style="rounded,filled"; fillcolor="#EEEAE2"; color="#1E7A6B";
+  s1 [label="shell 命令", fillcolor="#FFFCF8"]; s2 [label="读写文件", fillcolor="#FFFCF8"]; s3 [label="调用云端编码 Agent", fillcolor="#FFFCF8"]; s4 [label="录屏 / 做演示", fillcolor="#FFFCF8"];
+}
+subgraph cluster_ui { label="客户端决定如何“富展示”"; style="rounded,filled"; fillcolor="#EEEAE2"; color="#2F4150";
+  u1 [label="登录表单 / 对接密码管理器", fillcolor="#FFFCF8"]; u2 [label="支付服务", fillcolor="#FFFCF8"]; u3 [label="不可撤销动作 → 可编辑的草稿待批准", fillcolor="#FFFCF8"]; u4 [label="只需一个表情回应", fillcolor="#FFFCF8"];
+}
+c2 -> tool [dir=both, ltail=cluster_c]; tool -> s2 [dir=both, lhead=cluster_s]; tool -> u1 [lhead=cluster_ui, style=dashed];
+
+}

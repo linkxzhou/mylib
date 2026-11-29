@@ -1,0 +1,23 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 10-1  Grok 产品家族里的三种形态（据官方与社区资料整理）"; labelloc=t;
+rankdir=LR;
+chat [label="Grok 聊天\n问答 · 搜索 · 生成\n结果 = 一段回答", fillcolor="#EEEAE2"];
+build [label="Grok Build\n终端里的编码 Agent\n结果 = 代码改动", fillcolor="#EEEAE2"];
+bot [label="Grok Bot\n有名字的 AI 队友 + 云端电脑\n结果 = 在你的工具里做完的活", fillcolor="#E4F2EE", color="#1E7A6B", penwidth=2.2];
+you [label="你", shape=circle, fillcolor="#F3EEE4", color="#6B5C45"];
+you -> chat [label="提问"];
+you -> build [label="写代码"];
+you -> bot [label="派活 / 审批"];
+bot -> build [label="编码可交接给\nCursor / Cloud Agent", style=dashed];
+
+}

@@ -1,0 +1,21 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 1-2  聊天框 vs 同事：always-on agent 的“存在方式”变了"; labelloc=t; rankdir=LR; nodesep=0.3;
+subgraph cluster_a { label="有问必答的聊天框 / 终端 harness"; style="rounded,dashed"; color="#5A6A78";
+  a1 [label="只在你发消息时运行"]; a2 [label="每条消息都立刻回复"]; a3 [label="合上电脑进程就停"]; a4 [label="只被你的输入唤醒"]; a5 [label="会话结束，上下文即丢"];
+}
+subgraph cluster_b { label="Always-on 同事"; style="rounded,filled"; fillcolor="#EEEAE2"; color="#1E7A6B";
+  b1 [label="跑在服务器上，可重启、崩溃后恢复", fillcolor="#FFFCF8"]; b2 [label="知道何时该安静，只报重要进展", fillcolor="#FFFCF8"]; b3 [label="有自己的云端 Linux 电脑", fillcolor="#FFFCF8"]; b4 [label="Slack、邮件、会议、定时任务都能唤醒", fillcolor="#FFFCF8"]; b5 [label="积累记忆，任务可持续数周乃至数月（目标）", fillcolor="#FFFCF8"];
+}
+a1 -> b1 [style=invis]; a2 -> b2 [style=invis]; a3 -> b3 [style=invis]; a4 -> b4 [style=invis]; a5 -> b5 [style=invis];
+
+}

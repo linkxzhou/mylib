@@ -1,0 +1,24 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 21-1  排障速查决策树"; labelloc=t;
+rankdir=LR; nodesep=0.35; ranksep=0.9;
+q [label="哪里不对？", shape=diamond, fillcolor="#F3EEE4", color="#6B5C45", width=1.6, height=0.9];
+s1 [label="登不上\n保持 App 打开；浏览器确认成功\n手动切回；查资格 / Legacy Privacy Mode", width=4.4];
+s2 [label="电脑一直 Starting / 不可达\n等待 · Retry · 重启 · Recover · Update\n最后才 Reset", width=4.4];
+s3 [label="Bot 卡住\n看电脑视图：登录 / 验证码 / 审批 / 密钥？\n短指令纠偏 · “Stop now”", width=4.4];
+s4 [label="插件认证失败\nConnect apps → Your plugins\n重新认证 · 必要时删除重连", width=4.4];
+s5 [label="Routine 没跑\n是否启用 · 时区 · 归属 Bot\n插件认证 · 源可达 · 用量", width=4.4];
+s6 [label="@bot 不回复\n地区 · 视频/GIF · 同时 tag @grok\n账号未链接 / 用量耗尽", width=4.4];
+q -> s1; q -> s2; q -> s3; q -> s4; q -> s5; q -> s6;
+{rank=same; s1; s2; s3; s4; s5; s6;}
+
+}

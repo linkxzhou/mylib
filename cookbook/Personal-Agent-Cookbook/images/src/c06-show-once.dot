@@ -1,0 +1,20 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 6-1  演示一次 → 可复用的 skill / 记忆 / routine"; labelloc=t; rankdir=LR;
+demo [label="你演示一遍\n（或在对话中纠正几次）", fillcolor="#F3EEE4", color="#6B5C45"];
+skill [label="Skill\nMarkdown 文件里写清\n“这件事怎么做才算成功”", fillcolor="#E4F2EE", color="#1E7A6B", penwidth=2.0];
+mem [label="记忆\n偏好与事实"];
+rt [label="Routine\n像 cron job：\n按时间表运行某个提示", fillcolor="#E4F2EE", color="#1E7A6B"];
+plug [label="插件 = 技能 + 服务器\n（生态里有大量第三方 skill）", fillcolor="#EEEAE2", color="#2F4150"];
+demo -> skill; demo -> mem; skill -> rt [label="稳定后定时"]; plug -> skill [style=dashed];
+
+}

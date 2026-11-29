@@ -1,0 +1,24 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 5-1  一个主 Agent，许多帮手：主上下文保持稀疏"; labelloc=t;
+you [label="你（很长很长的对话）", fillcolor="#F3EEE4", color="#6B5C45"];
+main [label="主 Agent（编排者）\n管理待办清单 · 低延迟回复\n只接收帮手的“结果”", fillcolor="#E4F2EE", color="#1E7A6B", penwidth=2.0];
+subgraph cluster_h { label="子智能体（各自新鲜的上下文；各自是持久化工作流）"; style="rounded,filled"; fillcolor="#E4F2EE"; color="#1E7A6B";
+  h1 [label="浏览器帮手", fillcolor="#FFFCF8"]; h2 [label="Shell / 数据帮手", fillcolor="#FFFCF8"]; h3 [label="视频 / 截图帮手", fillcolor="#FFFCF8"]; h4 [label="云端编码 Agent", fillcolor="#FFFCF8"];
+}
+you -> main [dir=both];
+main -> h1 [label="派活"]; main -> h2; main -> h3; main -> h4;
+h1 -> main [label="只带回结果", style=dashed]; h2 -> main [style=dashed];
+ctl [label="你可以：查看进度 · 发消息 · 停掉某个帮手", shape=note, fillcolor="#FFFCF8"];
+main -> ctl [style=dotted, arrowhead=none];
+
+}

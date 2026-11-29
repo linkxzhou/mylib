@@ -1,0 +1,35 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 18-1  一个动作的审批路径（据官方 Approvals 与 Security 文档整理）"; labelloc=t;
+nodesep=0.5; ranksep=0.55; splines=true;
+act [label="Bot 拟执行动作\nshell / 插件调用 / 电脑操作 / 改 Routine / 委派"];
+ar [label="Auto Review\n（独立审查模型）", shape=diamond, fillcolor="#EEEAE2", color="#2F4150", width=2.6, height=1.0];
+ask [label="命中 Ask first\n（与 Allow 同时命中时 Ask first 优先）"];
+allow [label="命中 Allow automatically\n且审查未发现其他理由"];
+card [label="审批卡：目标 · 范围 · 参数", fillcolor="#F3EEE4", color="#6B5C45"];
+run [label="执行", fillcolor="#E4F2EE", color="#1E7A6B"];
+deny [label="Deny：拦下", fillcolor="#F1E8E3", color="#7A5348"];
+exp [label="无人值守发起（Routine/触发器/其他 Bot）\n约 10 分钟未处理 → Expired，不执行", fillcolor="#F1E8E3", color="#7A5348"];
+act -> ar;
+ar -> allow [label="放行"];
+ar -> ask [label="需停"];
+ar -> deny [label="拒绝"];
+ask -> card;
+allow -> run;
+card -> run [label="Allow once"];
+card -> run [label="Always allow\n(保存规则)"];
+card -> deny [label="Deny"];
+card -> exp [style=dashed];
+{rank=same; allow; ask;}
+{rank=same; run; exp; deny;}
+
+}

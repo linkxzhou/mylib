@@ -1,0 +1,30 @@
+digraph G {
+graph [fontname="Hiragino Sans GB", fontsize=15, fontcolor="#16294A", bgcolor="#F6F9FD",
+  pad=0.42, nodesep=0.42, ranksep=0.58, dpi=150, splines=true,
+  rankdir=TB, outputorder=edgesfirst, labeljust=c, labelloc=t];
+node [fontname="Hiragino Sans GB", fontsize=12, fontcolor="#16294A", shape=box,
+  style="rounded,filled", fillcolor="#FFFFFF", color="#2B6CB0",
+  penwidth=1.15, margin="0.22,0.13"];
+edge [fontname="Hiragino Sans GB", fontsize=10, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.1, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 3-1　KSampler 拆解后的五类输入（据 comfy_extras/nodes_custom_sampler.py）"; labelloc=t;
+noise [label="RandomNoise\nNOISE", fillcolor="#EAF1FA", color="#2B6CB0"];
+sampler [label="KSamplerSelect\nSAMPLER", fillcolor="#EAF1FA", color="#2B6CB0"];
+sigmas [label="BasicScheduler\nSIGMAS\nsteps · scheduler · denoise", fillcolor="#EAF1FA", color="#2B6CB0"];
+guider [label="CFGGuider 或 BasicGuider\nGUIDER", fillcolor="#EAF1FA", color="#2B6CB0"];
+latent [label="Empty Latent Image\nLATENT", fillcolor="#EAF1FA", color="#2B6CB0"];
+{ rank=same; noise; sampler; sigmas; }
+{ rank=same; guider; latent; }
+sigmas -> guider [style=invis, weight=0];
+exec [label="SamplerCustomAdvanced\n执行器", fillcolor="#E4F0FB", color="#2B6CB0", penwidth=2.0];
+out [label="output / denoised_output (LATENT)\n→ VAE Decode → IMAGE", fillcolor="#E4F0FB", color="#2B6CB0"];
+noise -> exec [label="noise"];
+sampler -> exec [label="sampler"];
+sigmas -> exec [label="sigmas"];
+guider -> exec [label="guider"];
+latent -> exec [label="latent_image"];
+exec -> out;
+
+}

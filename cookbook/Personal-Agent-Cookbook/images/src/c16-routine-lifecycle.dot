@@ -1,0 +1,19 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 16-1  从一次性任务到可信 Routine 的生命周期"; labelloc=t;
+rankdir=LR;
+t1 [label="一次性任务\n盯着跑完"]; t2 [label="纠正流程\n不只改结论"]; t3 [label="存为 Skill"];
+t4 [label="换一组输入\n再测 Skill"]; t5 [label="创建 Routine\n归属·时区·缺数据策略"]; t6 [label="Test run\n（会做真事）", fillcolor="#F3EEE4", color="#6B5C45"];
+t7 [label="启用并观察\n前几次人工核对", fillcolor="#E4F2EE", color="#1E7A6B"]; t8 [label="源变化 → 暂停 / 重测"];
+t1->t2->t3->t4->t5->t6->t7->t8; t8 -> t6 [style=dashed, label="回归"];
+
+}

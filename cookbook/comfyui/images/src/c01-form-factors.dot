@@ -1,0 +1,30 @@
+digraph G {
+graph [fontname="Hiragino Sans GB", fontsize=15, fontcolor="#16294A", bgcolor="#F6F9FD",
+  pad=0.42, nodesep=0.42, ranksep=0.58, dpi=150, splines=true,
+  rankdir=TB, outputorder=edgesfirst, labeljust=c, labelloc=t];
+node [fontname="Hiragino Sans GB", fontsize=12, fontcolor="#16294A", shape=box,
+  style="rounded,filled", fillcolor="#FFFFFF", color="#2B6CB0",
+  penwidth=1.15, margin="0.22,0.13"];
+edge [fontname="Hiragino Sans GB", fontsize=10, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.1, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 1-1　四种运行形态的决策路径（据 S02–S06 整理）"; labelloc=t;
+q1 [label="需要托管算力？", shape=diamond, fillcolor="#F3F0E8", color="#6B5C45"];
+cloud [label="Comfy Cloud\n托管 RTX 6000 Pro · 固定节点集\nGPU 运行时消耗积分", fillcolor="#E4F0FB", color="#2B6CB0"];
+q2 [label="要图形安装器？", shape=diamond, fillcolor="#F3F0E8", color="#6B5C45"];
+desktop [label="Comfy Desktop\nWindows / macOS / Linux\n默认稳定版通道", fillcolor="#EAF1FA", color="#2B6CB0"];
+q3 [label="仅 Windows 免配置？", shape=diamond, fillcolor="#F3F0E8", color="#6B5C45"];
+portable [label="Windows Portable\npython_embeded + 启动 .bat", fillcolor="#EAF1FA", color="#2B6CB0"];
+manual [label="手动安装\ngit clone + 独立虚拟环境\n全后端 / 服务器 / CI", fillcolor="#E4F0FB", color="#2B6CB0", penwidth=2.0];
+{ rank=same; cloud; q2; }
+{ rank=same; desktop; q3; }
+{ rank=same; portable; manual; }
+q1 -> cloud [label="是"];
+q1 -> q2 [label="否"];
+q2 -> desktop [label="是"];
+q2 -> q3 [label="否"];
+q3 -> portable [label="是"];
+q3 -> manual [label="否"];
+
+}

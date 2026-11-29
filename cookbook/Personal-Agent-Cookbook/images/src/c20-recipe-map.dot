@@ -1,0 +1,24 @@
+digraph G {
+graph [fontname="Noto Sans CJK SC", fontsize=15, fontcolor="#1B2A3A", bgcolor="#F6F3EC",
+  pad=0.55, nodesep=0.55, ranksep=0.7, dpi=160, splines=true,
+  outputorder=edgesfirst, labeljust=c, labelloc=t, truecolor=true];
+node [fontname="Noto Sans CJK SC", fontsize=12, fontcolor="#1B2A3A", shape=box,
+  style="rounded,filled", fillcolor="#FFFCF8", color="#2F4150",
+  penwidth=1.15, margin="0.28,0.16"];
+edge [fontname="Noto Sans CJK SC", fontsize=10.5, fontcolor="#4E5D6C", color="#5A6A78",
+  penwidth=1.15, arrowsize=0.7, arrowhead=vee];
+
+
+label="图 20-1  本书菜谱地图（按“风险 × 自动化程度”排列）"; labelloc=t;
+rankdir=LR;
+subgraph cluster_r { label="只读 · 出报告"; style=rounded; color="#1E7A6B";
+ r1 [label="R01 研究简报"]; r2 [label="R02 每日 AI 新闻"]; r3 [label="R03 X 话题雷达"]; r4 [label="R04 竞品/文档变更监控"]; r5 [label="R05 GitHub 仓库日报"]; }
+subgraph cluster_d { label="出草稿 · 等你点头"; style=rounded; color="#6B5C45";
+ d1 [label="R06 收件箱分拣"]; d2 [label="R07 会议纪要跟进"]; d3 [label="R08 周报与幻灯片"]; d4 [label="R09 报销对账"]; d5 [label="R10 订阅断舍离"]; }
+subgraph cluster_e { label="工程类"; style=rounded; color="#2F4150";
+ e1 [label="R11 Bug 复现包"]; e2 [label="R12 Issue 分诊"]; e3 [label="R13 外循环 → Cloud Agent PR"]; e4 [label="R14 线上性能调查"]; e5 [label="R15 依赖/版本巡检"]; }
+subgraph cluster_t { label="团队与运营"; style=rounded; color="#2F4150";
+ t1 [label="R16 幕僚长日报"]; t2 [label="R17 多 Bot 写作流水线"]; t3 [label="R18 学习计划 Scout"]; t4 [label="R19 安全官周审计"]; t5 [label="R20 博客/站点巡检"]; }
+r1 -> d1 [style=invis]; d1 -> e1 [style=invis]; e1 -> t1 [style=invis];
+
+}
