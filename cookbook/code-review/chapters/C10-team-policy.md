@@ -9,7 +9,7 @@
 
 术语约定：服务级别协议（service level agreement，SLA）指团队对审查响应与复审时限的书面约定；持续集成（continuous integration，CI）指格式化、lint 与确定性测试的自动执行环境；代码所有权（code ownership）指把特定路径映射到必需审查者（required reviewers）的机制；分支保护（branch protection）指平台侧对合并条件的强制；橡皮图章（rubber stamp）指未真正阅读就批准；人在回路（human-in-the-loop）指任何自动审查都保留人类判断。合并建议（verdict）仍是本地建议，不等于 forge 上的正式审批（`S26`）。
 
-案例与核验约定：本章的路径名单沿用「教学虚构」仓库 `acme/ledger-api` 与 PR #128「为退款接口增加幂等键」（BASE `a1b2c3d` → HEAD `f4e5d6a`，改动 `src/refunds/handler.ts`、`src/refunds/store.ts`、`tests/refunds.spec.ts`），所有路径、行号与人数都是构造的教学演示。**本章所有 SLA 数值均为「团队自行设定的示例值 / 草案」，不是任何公司的真实制度，也不是来自资料的实测数字**；`S31` `S36` `S39` 只引用过程观点，不写具体统计或百分比。本书未在真实 PR 或真实团队流程上执行过这些制度，`[待实机核验]` 一律保留；不把 skills.sh 安装量写成仓库 Stars，不沿用过期约数，不把某商业产品写成唯一方案。
+本章事实例子见「本章 Codex 实例」，取自公开仓库 [openai/codex](https://github.com/openai/codex) 的标签 `rust-v0.172.0`（`3d86e43b075adeba2193ec5c22ac92f55afd82e6`）。Recipe 里若仍标「教学虚构」或出现 `acme/ledger-api`，那是句式演练，不是 Codex 的提交、路径或审查结论。**本章所有 SLA 数值均为「团队自行设定的示例值 / 草案」，不是任何公司的真实制度，也不是来自资料的实测数字**；`S31` `S36` `S39` 只引用过程观点，不写具体统计或百分比。本书未在真实 PR 或真实团队流程上执行过这些制度，`[待实机核验]` 一律保留；不把 skills.sh 安装量写成仓库 Stars，不沿用过期约数，不把某商业产品写成唯一方案。
 
 ## 本章 Recipe 导航
 
@@ -21,13 +21,44 @@
 
 ---
 
+
+## 本章 Codex 实例
+
+标签 `rust-v0.172.0`。Codex 的公开仓库没有一份带小时数的审查 SLA。下面三份材料分别是所有权、书面拒绝范围、以及 CI 阻塞入口。本章表格里的时限和人数仍是「团队自行设定的示例值 / 草案」，不要改写成 OpenAI 的制度。
+
+**R10-02 高风险路径写进 CODEOWNERS，而不是靠「大家会注意」。** [`20e5edfa74d44b2e767fa52a1d3769a4f65d49fa`](https://github.com/openai/codex/commit/20e5edfa74d44b2e767fa52a1d3769a4f65d49fa)（[PR #31675](https://github.com/openai/codex/pull/31675)）只改 `.github/CODEOWNERS`，提交说明写：
+
+> The agent core team owns the core agent implementation and should review changes to its adjacent runtime crates. Those crates were not covered by the existing CODEOWNERS rules.
+
+补上的三行是：
+
+```text
+/codex-rs/arg0/ @openai/codex-core-agent-team
+/codex-rs/codex-mcp/ @openai/codex-core-agent-team
+/codex-rs/exec-server/ @openai/codex-core-agent-team
+```
+
+标签上的 `CODEOWNERS` 还把 `codex-rs/core/`、`codex-rs/prompts/`、macOS 签名动作和 `/.github/workflows/rust-release.yml` 交给同一组。文件写的是所有者，没有写「最少几人批准」。分支保护是否真的挡住合并【待核实】，`[待实机核验]`。
+
+**R10-01 制度要写下来，包括「什么根本不审」。** [`31f23b6022ead6b2c01613c5eff0741370cc73a6`](https://github.com/openai/codex/commit/31f23b6022ead6b2c01613c5eff0741370cc73a6)（[PR #39089](https://github.com/openai/codex/pull/39089)）改写 `docs/contributing.md`。正文现在是：
+
+> **We do not accept external code contributions or pull requests.**
+
+提交说明里的理由是：审外部代码改动需要架构和路线图上下文，花费会高于自己实现。这是书面的审查范围，不是响应时限。它不提供「1 个工作日」这种数字。
+
+**R10-03 确定性检查留在 CI。** 标签上的 `.github/workflows/blocking-ci.yml` 开头写着：
+
+> This is the single entrypoint for checks that block a PR merge.
+
+同目录有 `rust-ci.yml`、`cargo-deny.yml`、`codespell.yml`。这些作业可以挡住格式、构建和依赖策略；它们的成功不是人的 Approve。本书没有在 GitHub 上核对 ruleset 是否把 `blocking-ci` 设为必需检查 `[待实机核验]`。
+
 ## R10-01 如何设定审查 SLA、必需审批和紧急热修通道
 
 > **大纲补充约束**：不把口头习惯当成制度。
 
 ### 要解决的问题
 
-团队最常见的状态是：审查靠"一般当天会看"这种口头默契，没人说得清起点是"PR 打开"还是"请求审查被点"，也没人说得清等待作者澄清算不算超时。出事时追责只能翻聊天记录，发现"谁必须批"从未写下来。紧急热修常以"先合了再说"绕过审批，事后没有补审，于是高风险路径长期暴露。另一个反向失败是把 AI 自动评论里的 Approve 当成合并批准，形成"AI 先评、人类只盖章"。做完本 Recipe 应交付一份 **SLA 草案**：每条约定都有触发点、时限、责任人、例外、记录位置与依据，且数值明确标为团队自定的示例值。
+团队最常见的状态是：审查靠"一般当天会看"这种口头默契，没人说得清起点是"PR 打开"还是"请求审查被点"，也没人说得清等待作者澄清算不算超时。出事时追责只能翻聊天记录，发现"谁必须批"从未写下来。紧急热修常以"先合了再说"绕过审批，事后没有补审，于是高风险路径长期暴露。另一个反向失败是把 AI 自动评论里的 Approve 当成合并批准，形成"AI 先评、人类只盖章"。本 Recipe 交付一份 **SLA 草案**：每条约定都有触发点、时限、责任人、例外、记录位置与依据，且数值明确标为团队自定的示例值。
 
 ### 适用前提
 
@@ -111,7 +142,7 @@
 
 ### 要解决的问题
 
-高风险路径最常见的保护方式是"大家都会特别注意"，而实际上没有任何机制保证谁真的看过。名单与实际目录脱节：`src/refunds/**` 改了金额上限，却因为不在名单里而只走常规审批；配置与迁移脚本没被圈进所有权，成了绕过口。另一种失败是把 `AGENTS.md` 里一句"支付改动要两个人看"当成门禁，平台侧却没有任何必需审查者生效。所有权还会退化成橡皮图章（rubber stamp）：固定某人机械点 approve，或一个人既是作者又是唯一必需审查者。做完本 Recipe 应交付一份**高风险路径名单**：四类路径各自映射必需审查者角色、最小审批数、必须人审的判断与交给 CI 的检查，并写明生效位置与复核周期。
+高风险路径最常见的保护方式是"大家都会特别注意"，而实际上没有任何机制保证谁真的看过。名单与实际目录脱节：`src/refunds/**` 改了金额上限，却因为不在名单里而只走常规审批；配置与迁移脚本没被圈进所有权，成了绕过口。另一种失败是把 `AGENTS.md` 里一句"支付改动要两个人看"当成门禁，平台侧却没有任何必需审查者生效。所有权还会退化成橡皮图章（rubber stamp）：固定某人机械点 approve，或一个人既是作者又是唯一必需审查者。本 Recipe 交付一份**高风险路径名单**：四类路径各自映射必需审查者角色、最小审批数、必须人审的判断与交给 CI 的检查，并写明生效位置与复核周期。
 
 ### 适用前提
 
@@ -186,7 +217,7 @@
 
 ### 要解决的问题
 
-人审时间被缩进、命名口味与"这个空行要不要"吃掉，而 CI 早已覆盖的确定性检查又被重复开成评论，等于同一件事付费两次。反向失败更危险：把"测试绿了"直接当成批准，形成橡皮图章（rubber stamp），或让 AI 先评、人类只盖章，把判断题也外包出去。还有一类边界混乱——风格争议没有权威依据时被升级成合并门禁，而真正需要判断的规格兑现、信任边界与不可逆操作反而没人看。做完本 Recipe 应交付一张 **CI 与人审职责对照表**：每个检查项都标明判定类型、归属、依据、失败动作，并写明"不能有 AI 单独结论"的一列。
+人审时间被缩进、命名口味与"这个空行要不要"吃掉，而 CI 早已覆盖的确定性检查又被重复开成评论，等于同一件事付费两次。反向失败更危险：把"测试绿了"直接当成批准，形成橡皮图章（rubber stamp），或让 AI 先评、人类只盖章，把判断题也外包出去。还有一类边界混乱——风格争议没有权威依据时被升级成合并门禁，而真正需要判断的规格兑现、信任边界与不可逆操作反而没人看。本 Recipe 交付一张 **CI 与人审职责对照表**：每个检查项都标明判定类型、归属、依据、失败动作，并写明"不能有 AI 单独结论"的一列。
 
 ### 适用前提
 

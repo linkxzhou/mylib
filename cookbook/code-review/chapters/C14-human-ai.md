@@ -9,7 +9,7 @@
 
 本章把前提固定为：**人在回路（human-in-the-loop）**，AI 输出是待核验材料；**只读审查（read-only review）**，默认不改代码、不发布 Review；**合并建议 / 结论（verdict）是本地建议，不等于 forge 上的正式审批**；严重级别固定 Blocker / Important / Minor，发现类型（finding type，bug / risk / nit）与之解耦。关于证据强度，本书**未复现 `S41`–`S44` 的论文量化结果**（这些条目只核到题录），也**未运行过任何商业审查产品**；因此本章不写任何「准确率 xx%」「误报率 xx%」「评论拒绝率 xx%」，不给产品打分或排名，也不把任一产品写成唯一方案。产品能力只按 `SOURCES.md` 记录的官方文档事实表述：例如 `S45` 官方只说 Copilot 不能保证发现所有问题、有时会出错、必须仔细核验并以人类审查补充。`[待实机核验]`
 
-> **本章统一教学虚构案例（明确标注，非真实 PR）**：仓库 `acme/ledger-api`，PR #128「为退款接口增加幂等键」；规格 `docs/refund-idempotency.md` 要求「重复请求返回首次结果、不改变单笔退款上限、不修改既有鉴权」；BASE `a1b2c3d`、HEAD `f4e5d6a`；改动 `src/refunds/handler.ts`、`src/refunds/store.ts`、`tests/refunds.spec.ts`；示例问题为「唯一约束只在进程内缓存导致并发重复退款」「错误被吞」「缺并发测试」。该案例及其衍生结论均为**教学虚构**，未在真实 PR 上执行，`[待实机核验]`。
+> 本章事实例子见「本章 Codex 实例」，取自公开仓库 [openai/codex](https://github.com/openai/codex) 的标签 `rust-v0.172.0`（`3d86e43b075adeba2193ec5c22ac92f55afd82e6`）。Recipe 里若仍标「教学虚构」或出现 `acme/ledger-api`，那是句式演练，不是 Codex 的提交、路径或审查结论。未在这些 PR 上重跑模型审查或对照实验，`[待实机核验]`。
 
 ## 本章 Recipe 导航
 
@@ -20,6 +20,25 @@
 | `R14-03` | 把意图与设计权衡也交给 AI 盖章 | 必须人审的变更类型表、人审责任分界表 | `S11` `S12` `S16` `S18` `S45` `S10` |
 
 ---
+
+
+## 本章 Codex 实例
+
+标签 `rust-v0.172.0`。自动审查可以先说话。人要对照 diff 决定留下、降级，或要求补证据。
+
+**R14-01 对照当前 head，逐条说哪些已经处理。** [PR #22668](https://github.com/openai/codex/pull/22668) 合入 [`bca18cba40a601bc462b7079a06ae486e41a3afa`](https://github.com/openai/codex/commit/bca18cba40a601bc462b7079a06ae486e41a3afa)。viyatb-oai 的[复审](https://github.com/openai/codex/pull/22668#pullrequestreview-4383380748)写：
+
+> Re-reviewed current head `d149f354b3de12bd2095f47ecc41f912cc515075` after the feedback-fix commit. The prior command-level unsandboxed-read/race and debug-Landlock mount issues are addressed, but three trust/sandbox-policy issues remain below.
+
+`d149f354b3de12bd2095f47ecc41f912cc515075` 在 GitHub 上能打开，不是该标签的祖先。复审动作是：点名 head、点名已处理的两条、留下仍存在的三条。本书没有重读那三条的后续 diff `[待实机核验]`。
+
+**R14-02 否决自动级别时，不要假装已经证伪。** [PR #14942](https://github.com/openai/codex/pull/14942) 合入 [`347c6b12ec63e8fe41e1dce6b00cca83dd2dba67`](https://github.com/openai/codex/commit/347c6b12ec63e8fe41e1dce6b00cca83dd2dba67)。chatgpt-codex-connector 在 `codex-rs/tui_app_server/src/app/app_server_adapter.rs` 审查时第 484 行标了 P1，大意是 lagged 流里丢掉 legacy `shutdown_complete` 会让退出状态卡住。etraut-openai 回复（[评论](https://github.com/openai/codex/pull/14942#discussion_r2954261882)）：
+
+> I don't think this is worth fixing.
+
+这条回复示范的是：人可以不接受机器人的 P1。它没有示范如何关闭一条误报——回复里没有反例，也没有调用路径。按 `R14-01` 的清单，这里应标成「人拒绝本 PR 修改，证据不足」，而不是「已证实为误报」。
+
+**R14-03 绿的 CI 和干净的自动审查仍然要人看。** #12334 作者写：“CI is green and `@codex review` came back clean. Could you please redo review?” 意图、标题在退出时是否恢复，仍是人的问题。自动遍报清洁不能代替这次复审。
 
 ## R14-01 如何核验一条 AI 发现：对照最新 diff、预期行为、测试覆盖后再决定是否修复
 

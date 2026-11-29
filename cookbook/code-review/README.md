@@ -38,7 +38,7 @@
 - 不把该 Skill 写成唯一方案；
 - 正文若引用其清单或模板，须标明这是本地整合结果，并指向其 `references/sources.md` 中的上游取舍。
 
-全书默认使用「教学虚构」案例 `acme/ledger-api` 的 PR #128「为退款接口增加幂等键」串联各章；案例中的 BASE / HEAD、文件、行号、命令输出与耗时均为构造值，不是公开 PR 的真实结论。
+各章的事实例子来自公开仓库 [openai/codex](https://github.com/openai/codex)，对照官方最新稳定标签 `rust-v0.172.0`（提交 `3d86e43b075adeba2193ec5c22ac92f55afd82e6`，2026-11-23）。每章「本章 Codex 实例」给出可在该标签上 `git show` 的合入提交，以及 PR 上的公开评论。审查当时的短 SHA 若不是该标签的祖先，正文会写明。Recipe 里仍标「教学虚构」的 `acme/ledger-api` PR #128 是句式演练：其中的 BASE / HEAD、文件、行号、命令输出与耗时都是构造值。引用公开评论不等于本书重跑了那次审查。
 
 ---
 
@@ -75,7 +75,32 @@
 | 篇 5 交接、排错与反模式 | [C17](chapters/C17-handoff.md) 与测试/整理/重构 Skill 交接 · [C18](chapters/C18-antipatterns.md) 排错、反模式与反满 |
 | 附录 | [appendix.md](chapters/appendix.md)：`A1` 术语中英对照 · `A2` Skill 对照表 · `A3` 资料索引用法 |
 
-**仍不包含**：真实 PR 案例与审查实验数据、自动发布的 Review 模板备份、运行时依赖或安装脚本、插图与截图。
+### 各章 Codex 实例
+
+标签一律是 `rust-v0.172.0`。下表只列各章主例；审查当时、但不在该标签历史上的提交，写在对应章节里。
+
+| 章 | 公开 PR | 标签上的合入提交 | 这条材料示范的审查动作 |
+|---|---|---|---|
+| C01 | [#13860](https://github.com/openai/codex/pull/13860) | `bc24017d64829d0b97b8bc6ed529a389e1e8bc1b` | 带着 experimental 疑问和 Nit 仍然批准 |
+| C02 | [#18076](https://github.com/openai/codex/pull/18076) / [#18077](https://github.com/openai/codex/pull/18077) | `4167628622a0af70374a7a6c44a547a99b5075eb` / `f1c963d77eabe02b0ebb26bea1d117ca14ffed9c` | 按栈切片；改动放错片会被要求挪回 |
+| C03 | [#12334](https://github.com/openai/codex/pull/12334) / [#18077](https://github.com/openai/codex/pull/18077) | `60cd0cf75eb29798c71bdfd80f1625e69a26d58d` / `f1c963d77eabe02b0ebb26bea1d117ca14ffed9c` | 没看完就停；无关 diff 先剔除 |
+| C04 | [#6467](https://github.com/openai/codex/pull/6467) | `a941ae76327d5ef4212571173fdd8af01f0c5cf5` | 命名和注释对着已有协议，prompt 放到仓库既有目录 |
+| C05 | [#12252](https://github.com/openai/codex/pull/12252) | `bb0ac5be70fcef5f418abf77955e96e39add2f30` | 规格不变量和一条 nit 分开；squash 上三方 diff 与两点 diff 相同 |
+| C06 | [#22668](https://github.com/openai/codex/pull/22668) / [#63266](https://github.com/openai/codex/pull/63266) | `bca18cba40a601bc462b7079a06ae486e41a3afa` / `14314df0799ce1d02d90c40145b2aa1dbe617ca6` | 安全 P1 单独写后果；性能对着真实的元数据往返 |
+| C07 | [#22668](https://github.com/openai/codex/pull/22668) / [#18077](https://github.com/openai/codex/pull/18077) | `bca18cba40a601bc462b7079a06ae486e41a3afa` / `f1c963d77eabe02b0ebb26bea1d117ca14ffed9c` | P1 与 P2 分后果；请求修改可以写明不是否决 |
+| C08 | [#6467](https://github.com/openai/codex/pull/6467) / [#13860](https://github.com/openai/codex/pull/13860) / [#22668](https://github.com/openai/codex/pull/22668) | `a941ae76327d5ef4212571173fdd8af01f0c5cf5` / `bc24017d64829d0b97b8bc6ed529a389e1e8bc1b` / `bca18cba40a601bc462b7079a06ae486e41a3afa` | FYI 写原因，Nit 标前缀，安全后果不压缩掉 |
+| C09 | [#12334](https://github.com/openai/codex/pull/12334) / [#12252](https://github.com/openai/codex/pull/12252) | `60cd0cf75eb29798c71bdfd80f1625e69a26d58d` / `bb0ac5be70fcef5f418abf77955e96e39add2f30` | 回复写明改了哪个不变量；超出本 PR 的写 Follow-up |
+| C10 | [#31675](https://github.com/openai/codex/pull/31675) / [#39089](https://github.com/openai/codex/pull/39089) | `20e5edfa74d44b2e767fa52a1d3769a4f65d49fa` / `31f23b6022ead6b2c01613c5eff0741370cc73a6` | CODEOWNERS 补路径；贡献政策写明不审外部 PR；CI 有单独的阻塞入口 |
+| C11 | [#6467](https://github.com/openai/codex/pull/6467) / [#7769](https://github.com/openai/codex/pull/7769) / [#18077](https://github.com/openai/codex/pull/18077) | `a941ae76327d5ef4212571173fdd8af01f0c5cf5` / `cb9a189857c881b04520f8636492795a473eaf7d` / `f1c963d77eabe02b0ebb26bea1d117ca14ffed9c` | 风格回到协议；设计分歧给出方法形状；正向评论带测试观察 |
+| C12 | [#12252](https://github.com/openai/codex/pull/12252) / [#61199](https://github.com/openai/codex/pull/61199) | `bb0ac5be70fcef5f418abf77955e96e39add2f30` / `94fc72960265bcd80b0dbda249dde104cae2bdd3` | PR 正文当 brief；`AGENTS.md` 写短的、可判定的规则 |
+| C13 | [#12334](https://github.com/openai/codex/pull/12334) | `60cd0cf75eb29798c71bdfd80f1625e69a26d58d` | 通用审查和单文件安全审查分成两遍 |
+| C14 | [#22668](https://github.com/openai/codex/pull/22668) / [#14942](https://github.com/openai/codex/pull/14942) | `bca18cba40a601bc462b7079a06ae486e41a3afa` / `347c6b12ec63e8fe41e1dce6b00cca83dd2dba67` | 复审点名 head 和未关闭项；拒绝机器人 P1 时若无反例，不算已证伪 |
+| C15 | [#62489](https://github.com/openai/codex/pull/62489) | `d52a39b307b77e81cd272d08189341d944542b82` | 仓库内的 Guardian review 预算；不给产品打分 |
+| C16 | [#25731](https://github.com/openai/codex/pull/25731) / [#18004](https://github.com/openai/codex/pull/18004) | `df7818c7d138ad081f5bd1fa584646c116da7022` / `18d61f6923896aa273ae9a369d423ac75dd8963a` | PAT 留在内部类型；漏洞走 SECURITY.md |
+| C17 | [#12252](https://github.com/openai/codex/pull/12252) / [#18076](https://github.com/openai/codex/pull/18076) | `bb0ac5be70fcef5f418abf77955e96e39add2f30` / `4167628622a0af70374a7a6c44a547a99b5075eb` | 未跑的测试和放错片的改动分别交接 |
+| C18 | [#12334](https://github.com/openai/codex/pull/12334) / [#12252](https://github.com/openai/codex/pull/12252) | `60cd0cf75eb29798c71bdfd80f1625e69a26d58d` / `bb0ac5be70fcef5f418abf77955e96e39add2f30` | 没看完就停；没跑的测试写成局限 |
+
+**现在包含**：openai/codex 在 `rust-v0.172.0` 历史上的公开提交、PR 与审查评论，用作每章的实例。**仍不包含**：本书自己跑出来的审查实验数据、自动发布的 Review、运行时依赖或安装脚本、插图与截图。仓库里不存放 Codex 源码克隆。
 
 ---
 
@@ -83,6 +108,6 @@
 
 1. 先读 [WRITING_GUIDE.md](WRITING_GUIDE.md) 与本页的硬边界，再确认要改的是哪一章；按 [OUTLINE.md](OUTLINE.md) 的稳定章节 ID 与 Recipe ID 修改，不要擅自重编号。需拆合 Recipe 时先改 `OUTLINE.md`、同步 [SOURCES.md](SOURCES.md) 的反向索引与 `WRITING_GUIDE.md` 的写作包。
 2. 引用资料只用 [SOURCES.md](SOURCES.md) 中的 `Sxx`；需要新来源时先按写作指南补核验条目（链接、分类、日期、可达 / 读到正文）。
-3. 保留 `[待实机核验]` 与「教学虚构」标记；论文量化数字、产品评测排名、未读书籍章节不得凭摘要写入。
+3. 保留 `[待实机核验]`。仍标「教学虚构」的演练不要改成真实 PR；已经换成 Codex 提交的段落不要再标「教学虚构」。论文量化数字、产品评测排名、未读书籍章节不得凭摘要写入。
 4. 剩余可做的工作：在真实 PR 上做审查对照实验、按 `S09` 的 `tests/scenarios.md` 做有 / 无 Skill 评测、补齐 [RESEARCH_NOTES.md](RESEARCH_NOTES.md#未决问题) 中的未决问题；这些完成前不得把效果写成已验证。
 5. 不要修改本目录以外的 cookbook、也不要改动 `skills/code-review-skill/`；不要执行 `git add` / `commit` / `push`，除非用户另行明确要求。

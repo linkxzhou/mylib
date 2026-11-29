@@ -9,7 +9,7 @@
 
 本章沿用全书硬边界：**人在回路（human-in-the-loop）**，AI 输出只是待核验材料；**只读审查（read-only review）**，默认不改代码、不发布 Review；**合并建议 / 结论（verdict）是本地建议，不等于 forge 上的正式审批**；严重级别固定 Blocker / Important / Minor。产品能力只写 `SOURCES.md` 记录的官方事实，不把任一产品写成唯一方案，也不写产品评分、排名或量化效果；本章不给「准确率 xx%」一类数字。凡涉及具体机器、通道或许可落地，一律 `[待实机核验]`。
 
-> **本章统一教学虚构案例（明确标注，非真实 PR）**：仓库 `acme/ledger-api`，PR #128「为退款接口增加幂等键」；规格 `docs/refund-idempotency.md` 要求「重复请求返回首次结果、不改变单笔退款上限、不修改既有鉴权」；BASE `a1b2c3d`、HEAD `f4e5d6a`；改动 `src/refunds/handler.ts`、`src/refunds/store.ts`、`tests/refunds.spec.ts`；示例问题为「唯一约束只在进程内缓存导致并发重复退款」「错误被吞」「缺并发测试」。案例里的仓库、路径、变量名均为**教学虚构**，不含任何真实密钥、客户数据或本机临时绝对路径；未在真实 PR 上执行，`[待实机核验]`。
+> 本章事实例子见「本章 Codex 实例」，取自公开仓库 [openai/codex](https://github.com/openai/codex) 的标签 `rust-v0.172.0`（`3d86e43b075adeba2193ec5c22ac92f55afd82e6`）。Recipe 里若仍标「教学虚构」或出现 `acme/ledger-api`，那是句式演练，不是 Codex 的提交、路径或审查结论。实例只引用公开提交与公开评论，不复述任何令牌或密钥取值；未在这些 PR 上重跑步骤，`[待实机核验]`。
 
 ## 本章 Recipe 导航
 
@@ -20,6 +20,23 @@
 | `R16-03` | 把 AI 建议补丁当已审计、许可与归属不清 | AI 补丁验收项、归属与审计状态表、局限声明句式 | `S12` `S08` `S09` `S50` `S18` |
 
 ---
+
+
+## 本章 Codex 实例
+
+标签 `rust-v0.172.0`。下面的文字都不包含令牌取值。
+
+**R16-01 凭据留在内部类型里；报告漏洞走安全策略，不走公开 issue。** [PR #25731](https://github.com/openai/codex/pull/25731) 合入 [`df7818c7d138ad081f5bd1fa584646c116da7022`](https://github.com/openai/codex/commit/df7818c7d138ad081f5bd1fa584646c116da7022)。cooper-oai 回复 `codex-rs/app-server-protocol/src/protocol/common.rs` 上的意见（[评论](https://github.com/openai/codex/pull/25731#discussion_r3338124663)）：
+
+> Addressed in 33d8b3379b. PATs now remain internal `CodexAuth::PersonalAccessToken` values while the stable app-server wire mode continues to report `chatgpt`, avoiding a new stable enum value for existing clients.
+
+`33d8b3379b750961fccbacabcc40e24b2e869f87` 在 GitHub 上能打开，不是该标签的祖先。评论说明的审查动作是：PAT 不进入稳定的对外枚举。不要在 brief 或评论里粘贴令牌。
+
+[`18d61f6923896aa273ae9a369d423ac75dd8963a`](https://github.com/openai/codex/commit/18d61f6923896aa273ae9a369d423ac75dd8963a)（[PR #18004](https://github.com/openai/codex/pull/18004)）恢复 `SECURITY.md` 的更新。标签上的 `SECURITY.md` 要求经 [Bugcrowd](https://bugcrowd.com/engagements/openai) 报告已验证的漏洞，并指向 Codex 的审批与沙箱说明。`docs/contributing.md` 要求 bug 报告里的日志去掉敏感信息。
+
+**R16-02 许可写在仓库根，不把上游再授权。** 标签上的 `LICENSE` 是 Apache License 2.0。引用这段历史时注明仓库许可即可。本书引用的 Skill 仍按各章已有的 MIT / Apache-2.0 记录，不因为看了 Codex 就改那些许可。
+
+**R16-03** #25731 的评论是作者对审查意见的处理说明，不是「模型建议的补丁已经审计完毕」。建议补丁仍然要单独做许可、归属和验证。本书没有审计该 PR 的补丁来源 `[待实机核验]`。
 
 ## R16-01 如何防止把密钥、客户数据或未公开代码送进不恰当的审查通道或提示词
 

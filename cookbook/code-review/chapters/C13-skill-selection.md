@@ -9,7 +9,7 @@
 
 本章沿用全书前提：**只读审查（read-only review）**默认不改代码、不发布 Review；**合并建议 / 结论（verdict）是本地建议，不等于 forge 上的正式审批**；发现类型（finding type，bug / risk / nit）与严重级别（severity，Blocker / Important / Minor）解耦。还要钉死三条易混口径：**仓库 Stars ≠ 单 Skill 安装量**、**只读 vs 可改代码**、**Verdict 不是 forge 审批**。产品能力只写官方已记录的事实，不把任一 Skill 或产品写成唯一方案；本书未运行过任何 Skill 或商业产品，也无 Skill / 无 Skill 对照评测，`[待实机核验]`。
 
-> **本章统一教学虚构案例（明确标注，非真实 PR）**：仓库 `acme/ledger-api`，PR #128「为退款接口增加幂等键」；规格 `docs/refund-idempotency.md` 要求「重复请求返回首次结果、不改变单笔退款上限、不修改既有鉴权」；BASE `a1b2c3d`、HEAD `f4e5d6a`；改动 `src/refunds/handler.ts`、`src/refunds/store.ts`、`tests/refunds.spec.ts`；示例问题为「唯一约束只在进程内缓存导致并发重复退款」「错误被吞」「缺并发测试」。该案例及其衍生结论均为**教学虚构**，未在真实 PR 上执行，`[待实机核验]`。
+> 本章事实例子见「本章 Codex 实例」，取自公开仓库 [openai/codex](https://github.com/openai/codex) 的标签 `rust-v0.172.0`（`3d86e43b075adeba2193ec5c22ac92f55afd82e6`）。Recipe 里若仍标「教学虚构」或出现 `acme/ledger-api`，那是句式演练，不是 Codex 的提交、路径或审查结论。未在这些 PR 上运行本书列出的 Skill，`[待实机核验]`。
 
 ## 本章 Recipe 导航
 
@@ -20,6 +20,21 @@
 | `R13-03` | 多个 Skill 各报一遍，同类发现开成 3 份评论 | 组合编排表、发现去重规则、单一编号发现表 | `S04` `S05` `S06` `S08` `S09` `S02` |
 
 ---
+
+
+## 本章 Codex 实例
+
+标签 `rust-v0.172.0`。这个仓库的公开线程展示的是「同一 PR 上叠不同审查遍」，不是本书警告的 `/code-review` 同名冲突。同名冲突仍以 `C13` 正文和 `S01`–`S15` 的区分表为准；下面不把 Codex 的 `@codex review` 说成那些 Skill。
+
+**R13-03 分遍，而不是把三次输出贴成三份同类评论。** [PR #12334](https://github.com/openai/codex/pull/12334) 合入 [`60cd0cf75eb29798c71bdfd80f1625e69a26d58d`](https://github.com/openai/codex/commit/60cd0cf75eb29798c71bdfd80f1625e69a26d58d)。作者的 issue 评论里有两次不同范围的请求：
+
+> @codex review
+
+> @codex review security in codex-rs/tui/src/terminal_title.rs
+
+第二条把安全遍收束到一个文件。人类审查者仍在同一 PR 上写了别的意见：joshka-oai 说 `chatwidget.rs` 还没看完（见 `C03`），jif-oai 问退出时标题是否复位。去重规则是：自动遍和人审如果打中同一行，保留一条编号，写明谁先提出、人是否复核。本书没有重放这些 `@codex` 调用 `[待实机核验]`。
+
+**R13-01 / R13-02** 日常双轴仍然先钉 BASE/HEAD（`C05` 的 #12252），再决定要不要加安全遍（`C06` 的 #22668）。请求审查和接收意见是两条链路：#12334 里作者后来写 “CI is green and `@codex review` came back clean. Could you please redo review?”，这是在请人复审，不是 Skill 自己闭环。
 
 ## R13-01 日常改动如何做双轴审查，以及如何避免与宿主内置 `/code-review` 抢同名
 

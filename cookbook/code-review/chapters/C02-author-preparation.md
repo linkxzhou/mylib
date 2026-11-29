@@ -7,7 +7,7 @@
 
 点「请求审查」之前，把范围、说明和证据准备好，让审查者能很快进入上下文：改动拆成自包含的小变更，描述让审查者 30 秒读懂「为什么改、改了什么行为、风险与验证方式」，并附上规格、测试证据与已知权衡。这是人工准备纪律，不依赖任何 AI 工具也能完成；后面的规格轴 / 工程质量轴双轴审查（`C05`）和给独立 reviewer 的上下文包（`C12`）都用得上这些材料。
 
-本章 3 个 Recipe 沿用 `C01` 的**教学虚构**案例：仓库 `acme/ledger-api`，PR #128「为退款接口增加幂等键」；规格 `docs/refund-idempotency.md` 要求「重复请求返回首次结果、不改变单笔退款上限、不修改既有鉴权」；BASE `a1b2c3d`、HEAD `f4e5d6a`；改动文件 `src/refunds/handler.ts`、`src/refunds/store.ts`、`tests/refunds.spec.ts`；预设示例问题为「唯一约束只在进程内缓存导致并发重复退款」「错误被吞」「缺并发测试」。**该案例为教学虚构，所有行号、命令输出、耗时、提交信息均为构造的教学演示，不是实测结果**；本 cookbook 未在真实 PR 上提交过改动、未运行测试命令、也未运行任何 Skill 或商业产品，凡涉及实跑的步骤一律标 `[待实机核验]`。术语上，Google 工程实践文档称一次改动为变更列表（CL, change list），本书教学案例采用 GitHub 语境的 PR；二者可对照理解「一个待审改动」，但 Gerrit 与 GitHub 的提交、打分、审批操作不可混用。
+本章事实例子见「本章 Codex 实例」，取自公开仓库 [openai/codex](https://github.com/openai/codex) 的标签 `rust-v0.172.0`（`3d86e43b075adeba2193ec5c22ac92f55afd82e6`）。Recipe 里若仍标「教学虚构」或出现 `acme/ledger-api`，那是句式演练，不是 Codex 的提交、路径或审查结论。术语上，Google 工程实践文档称一次改动为变更列表（CL, change list），本书实例采用 GitHub 语境的 PR；二者可对照理解「一个待审改动」，但 Gerrit 与 GitHub 的提交、打分、审批操作不可混用。涉及实跑的步骤仍标 `[待实机核验]`。
 
 ## 本章 Recipe 导航
 
@@ -19,11 +19,30 @@
 
 ---
 
+
+## 本章 Codex 实例
+
+标签 `rust-v0.172.0`。目标拆分看 [PR #18076](https://github.com/openai/codex/pull/18076)「Add goal core runtime (4 / 5)」，合入 [`4167628622a0af70374a7a6c44a547a99b5075eb`](https://github.com/openai/codex/commit/4167628622a0af70374a7a6c44a547a99b5075eb)，父提交 `32ace07ac57ef0c7774cbc6fe55ac089fa307868`。下一片是 [PR #18077](https://github.com/openai/codex/pull/18077)「Add goal TUI UX (5 / 5)」，合入 [`f1c963d77eabe02b0ebb26bea1d117ca14ffed9c`](https://github.com/openai/codex/commit/f1c963d77eabe02b0ebb26bea1d117ca14ffed9c)，父提交就是 `4167628622`。标题里的 `(4 / 5)`、`(5 / 5)` 是作者自己的切片编号。
+
+**R02-01 按意图切，不要按「这个文件顺手」。** etraut-openai 在 `codex-rs/core/src/tools/handlers/goal.rs` 审查时的第 3 行写（[评论](https://github.com/openai/codex/pull/18076#discussion_r3105994844)）：
+
+> The changes in this file should be made in the previous PR in the stack, not in this PR. PR number 3 in the stack introduced the goal-related tools, so these changes belong there.
+
+他指出的是「工具在第 3 片引入，行为修改不该留在第 4 片」。评论里的 “PR number 3” 是栈内序号，不是 GitHub 编号；第 3 片的 PR 号【待核实】。#18076 正文写的是 “Adds the core runtime behavior for active goals on top of the model tools from PR 3.”，同样没有给出那个 GitHub 编号。
+
+**R02-02 / R02-03 描述里写动机、行为、验证和已知缺口。** #18076 正文的 Why 是：
+
+> A long-running goal should be a core runtime concern, not something every client has to implement. Core owns the turn lifecycle, tool completion boundaries, interruptions, resume behavior, and token usage, so it is the right place to account progress, enforce budgets, and decide when to continue work.
+
+Verification 列出了 continuation、accounting、budget-limit、interrupt、resume 这些覆盖点。描述回答了三件事：为什么放在 core、行为边界是什么、准备了哪些测试。正文没有附上命令输出。本书没有重跑这些测试 `[待实机核验]`。
+
+同一标签上还有更小的一刀：[PR #63266](https://github.com/openai/codex/pull/63266) 合入 [`14314df0799ce1d02d90c40145b2aa1dbe617ca6`](https://github.com/openai/codex/commit/14314df0799ce1d02d90c40145b2aa1dbe617ca6)，+537 / −45、17 个文件，只做「把指令和 skill 发现的元数据检查批量化」。Why 写的是减少 remote executor 往返，不是顺手重构。
+
 ## R02-01 如何把改动拆成自包含的小 PR/CL，并判断何时已经太大
 
 ### 要解决的问题
 
-作者常把「重构 + 新功能 + 顺手修个 bug + 依赖升级」塞进同一个改动，审查者面对一个上千行、混了多个意图的 diff，读不完就草草批准，或反复打回却说不清该从哪里切。另一种失败是「拆了但没拆对」：按文件边界切开，结果任一片单独看都不完整、单独合入会让系统处于半完成状态，还把配套测试留到「下一个 PR 再补」。作者自己也常卡在「到底算不算太大」上，只能凭感觉或死守某个行数。做完本 Recipe，读者能交出一张「拆分决策检查单」，用可核对的判据决定「现在能不能发」以及「该从哪里切一刀、按什么顺序发」。
+作者常把「重构 + 新功能 + 顺手修个 bug + 依赖升级」塞进同一个改动，审查者面对一个上千行、混了多个意图的 diff，读不完就草草批准，或反复打回却说不清该从哪里切。另一种失败是「拆了但没拆对」：按文件边界切开，结果任一片单独看都不完整、单独合入会让系统处于半完成状态，还把配套测试留到「下一个 PR 再补」。作者自己也常卡在「到底算不算太大」上，只能凭感觉或死守某个行数。本 Recipe 交出一张「拆分决策检查单」，用可核对的判据决定「现在能不能发」以及「该从哪里切一刀、按什么顺序发」。
 
 ### 适用前提
 
@@ -90,7 +109,7 @@
 
 ### 要解决的问题
 
-PR 描述常写成提交日志（「先改了 A，又改了 B，再修了 C」）或干脆留空，审查者得自己从 diff 里反推「为什么改、改了什么行为、我该重点看哪」，十几分钟都进不了上下文。由此产生的失败很具体：先花大量时间重建背景、把对意图的误解当成缺陷提给作者、反复追问作者本可以在描述里一次说清的信息、把「范围外」的旧债误算进本次。做完本 Recipe，读者能交出一份「PR 描述模板」，把动机、行为变化、风险、验证方式、非目标与非目标一次写到位，让审查者 30 秒抓住重点，而不是先读一遍实现细节再猜。
+PR 描述常写成提交日志（「先改了 A，又改了 B，再修了 C」）或干脆留空，审查者得自己从 diff 里反推「为什么改、改了什么行为、我该重点看哪」，十几分钟都进不了上下文。由此产生的失败很具体：先花大量时间重建背景、把对意图的误解当成缺陷提给作者、反复追问作者本可以在描述里一次说清的信息、把「范围外」的旧债误算进本次。本 Recipe 交出一份「PR 描述模板」，把动机、行为变化、风险、验证方式、非目标与非目标一次写到位，让审查者 30 秒抓住重点，而不是先读一遍实现细节再猜。
 
 ### 适用前提
 
@@ -159,7 +178,7 @@ PR 描述常写成提交日志（「先改了 A，又改了 B，再修了 C」�
 
 ### 要解决的问题
 
-作者点了「请求审查」，却没附规格、没给测试证据、没写已知权衡，审查者只能靠一轮轮追问补齐背景，规格轴（有没有做对需求）也就失去判断依据。常见失败很具体：规格靠口头传达、测试证据是「我本地跑过」、缺测项被藏起来、被否定的备选方案因为没写下来而被审查者再次提出。还会出现「描述写得漂亮但材料散落各处」的情况——规格在文档、证据在作者终端、权衡在作者脑子里，第二个人无法只靠这份材料复核。做完本 Recipe，读者能交出一份「作者自检清单」，把规格锚点、测试证据、已知权衡三件事在点按钮之前备齐，并且这份材料能被独立 reviewer 直接使用。
+作者点了「请求审查」，却没附规格、没给测试证据、没写已知权衡，审查者只能靠一轮轮追问补齐背景，规格轴（有没有做对需求）也就失去判断依据。常见失败很具体：规格靠口头传达、测试证据是「我本地跑过」、缺测项被藏起来、被否定的备选方案因为没写下来而被审查者再次提出。还会出现「描述写得漂亮但材料散落各处」的情况——规格在文档、证据在作者终端、权衡在作者脑子里，第二个人无法只靠这份材料复核。本 Recipe 交出一份「作者自检清单」，把规格锚点、测试证据、已知权衡三件事在点按钮之前备齐，并且这份材料能被独立 reviewer 直接使用。
 
 ### 适用前提
 

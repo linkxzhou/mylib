@@ -9,7 +9,7 @@
 
 术语约定：严重级别（severity）与发现类型（finding type）是两个正交字段，`bug [Important]` 这样写才完整；吹毛求疵（nit）只是类型或评论前缀，不是级别名。合并建议（verdict）是本地建议，「批准」不表示零风险，更不等于已在 forge 点击审批（`S26`）。`Review incomplete` 是**状态**，不是第四种审批事件。代码健康（code health）是 Google 审查标准的目标，不是「完美」；橡皮图章（rubber stamp）指未真正阅读就批准。只读审查（read-only review）默认不改代码、不发布 Review；人在回路（human-in-the-loop）是 AI 辅助审查的默认前提。
 
-案例与核验约定：本章统一使用「教学虚构」案例 `acme/ledger-api` 的 PR #128「为退款接口增加幂等键」。规格 `docs/refund-idempotency.md` 要求重复请求返回首次结果、不改变单笔退款上限、不修改既有鉴权；BASE `a1b2c3d`，HEAD `f4e5d6a`；改动 `src/refunds/handler.ts`、`src/refunds/store.ts`、`tests/refunds.spec.ts`；示例问题为「唯一约束只在进程内缓存导致并发重复退款」「错误被吞」「缺并发测试」「不可信输入跨越信任边界」。所有行号、命令输出、各级发现数与耗时都是构造的教学演示。本书未在真实 PR 上做过审查实验、未运行过任何 Skill 或商业产品、未复现论文数字；凡涉及运行测试、发布平台审批、把本地结论同步到 forge 的步骤一律标 `[待实机核验]`。
+本章事实例子见「本章 Codex 实例」，取自公开仓库 [openai/codex](https://github.com/openai/codex) 的标签 `rust-v0.172.0`（`3d86e43b075adeba2193ec5c22ac92f55afd82e6`）。Recipe 里若仍标「教学虚构」或出现 `acme/ledger-api`，那是句式演练，不是 Codex 的提交、路径或审查结论。本书未在真实 PR 上做过审查实验、未运行过任何 Skill 或商业产品、未复现论文数字；凡涉及运行测试、发布平台审批、把本地结论同步到 forge 的步骤一律标 `[待实机核验]`。
 
 ## 本章 Recipe 导航
 
@@ -20,6 +20,27 @@
 | `R07-03` | 把 nit 当级别、把 risk 一律降成小问题 | 类型 × 级别二维对照表 | `S09` `S06` `S05` `S21` `S02` |
 
 ---
+
+
+## 本章 Codex 实例
+
+标签 `rust-v0.172.0`。同一 PR 上的两档标记，加上一次写明「不是否决」的请求修改。
+
+**R07-01 / R07-03 级别看后果，类型不是级别。** [PR #22668](https://github.com/openai/codex/pull/22668) 合入 [`bca18cba40a601bc462b7079a06ae486e41a3afa`](https://github.com/openai/codex/commit/bca18cba40a601bc462b7079a06ae486e41a3afa)。viyatb-oai 的 P1 是未沙箱的父进程读取命令选定的 CA 文件（见 `C06`，`proxy.rs` 审查时第 650 行）。同一轮的 P2 在 `codex-rs/cli/src/debug_sandbox.rs` 审查时第 304 行（[评论](https://github.com/openai/codex/pull/22668#discussion_r3312509951)）：
+
+> **[P2] Mount the managed CA bundle in `codex debug landlock`**
+>
+> This debug route exports `SSL_CERT_FILE=$CODEX_HOME/proxy/ca-bundle.pem` but passes `None` to `create_linux_sandbox_command_args_for_permission_profile`; with granular restricted read roots, bwrap never binds that generated file into the sandbox, so MITM TLS fails only in this flow.
+
+P1 的后果是可能读出策略排除的文件；P2 的后果是一条 debug 路径上 TLS 失败。两条都是风险，级别不同。Codex 审查用的是 P1 / P2，不是本书的 Blocker / Important / Minor。对照时：P1 这类信任边界问题在本书里会进 Blocker 或 Important，P2 这种单路径失败更接近 Important 或 Minor，映射不是上游术语。
+
+**R07-02 请求修改可以是「还有新发现」，同时写明证据边界。** [PR #18077](https://github.com/openai/codex/pull/18077) 上 fcoury-oai 的[审查](https://github.com/openai/codex/pull/18077#pullrequestreview-4155514503)状态是 CHANGES_REQUESTED，正文却写：
+
+> I am just requesting changes so you can review the new findings but I am ready to approve after your pass.
+
+> These are not showstoppers, just food for thought.
+
+本地 verdict 要写成「请求修改，阻塞项是新的测试发现；可发现性是后续，不是否决」。平台上的 Request changes 仍以 GitHub 事件为准，本书没有代点 `[待实机核验]`。
 
 ## R07-01 如何用 Blocker / Important / Minor 定级，并给出 Approve / Request Changes / Needs Discussion（或本地等价 Verdict）
 

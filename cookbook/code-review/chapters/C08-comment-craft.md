@@ -9,7 +9,7 @@
 
 术语约定：严重级别（severity）固定 Blocker / Important / Minor；发现类型（finding type）bug / risk / nit 与级别解耦，吹毛求疵（nit）不是级别名。合并建议（verdict）是本地建议（批准 / 请求修改 / 需要讨论 / 证据不足），不等于 forge 正式审批（`S26`）。Nit / Optional / FYI 是评论强度前缀，不是级别；只存在于审查工具里的解释应回到代码本身。紧凑 PR 评论（compact PR comment）与完整报告（full report）是同一批发现的两种呈现，默认停草稿、不自动发布；只读审查（read-only review）默认不改代码、不发 Review。
 
-案例与核验约定：本章统一使用「教学虚构」案例 `acme/ledger-api` 的 PR #128「为退款接口增加幂等键」。规格 `docs/refund-idempotency.md` 要求重复请求返回首次结果、不改变单笔退款上限、不修改既有鉴权；BASE `a1b2c3d`，HEAD `f4e5d6a`；改动 `src/refunds/handler.ts`、`src/refunds/store.ts`、`tests/refunds.spec.ts`；示例问题为「唯一约束只在进程内缓存导致并发重复退款」「错误被吞」「缺并发测试」「不可信输入跨越信任边界」。所有行号、命令输出与耗时都是构造的教学演示；本章所有评论句式、报告目录填入值均为教学虚构，不是生产仓库截图或真实 PR 结论。凡涉及在 forge 发布评论、提交审批、合并与运行插件的步骤一律标 `[待实机核验]`。
+本章事实例子见「本章 Codex 实例」，取自公开仓库 [openai/codex](https://github.com/openai/codex) 的标签 `rust-v0.172.0`（`3d86e43b075adeba2193ec5c22ac92f55afd82e6`）。Recipe 里若仍标「教学虚构」或出现 `acme/ledger-api`，那是句式演练，不是 Codex 的提交、路径或审查结论。凡涉及在 forge 发布评论、提交审批、合并与运行插件的步骤一律标 `[待实机核验]`。
 
 ## 本章 Recipe 导航
 
@@ -20,6 +20,25 @@
 | `R08-03` | 把草稿当已发布、把本地结论当审批 | 完整报告目录 + 默认不发布声明 | `S09` `S06` `S26` `S22` `S28` `S07` |
 
 ---
+
+
+## 本章 Codex 实例
+
+标签 `rust-v0.172.0`。三条公开评论，分别对应原因、前缀和「安全解释不能压没」。
+
+**R08-01 对事、给原因、标强度。** bolinfest 在 [PR #6467](https://github.com/openai/codex/pull/6467) 的 `codex-rs/execpolicy2/src/decision.rs` 上写（[评论](https://github.com/openai/codex/pull/6467#discussion_r2512444488)）：
+
+> FYI, we are using `"camelCase"` throughout the V2 protocol for `codex app-server`, so let's follow suit here.
+
+对象是 serde 重命名，原因是 V2 协议已经用 camelCase，前缀是 FYI。没有「你怎么又写成 lowercase」。
+
+dylan-hurd-oai 在 [PR #13860](https://github.com/openai/codex/pull/13860) 用前缀把用词意见从门槛里拿开（[评论](https://github.com/openai/codex/pull/13860#discussion_r2900844041)）：
+
+> Nit: let's avoid using the word sandbox here - just "Request "
+
+**R08-02 紧凑，但安全后果留在句子里。** viyatb-oai 的 P1（[PR #22668](https://github.com/openai/codex/pull/22668)，`proxy.rs`，[评论](https://github.com/openai/codex/pull/22668#discussion_r3312509923)）第一段就写了位置、机制和后果：未沙箱的父进程按 `SSL_CERT_FILE` 重建 bundle，调用方可以读到文件系统策略排除的文件。压成「这里有安全问题」就无法复现。紧凑格式可以一行起头，不能删掉这句后果。
+
+**R08-03** 这些文字都留在 PR 线程里。本书给出的句式是草稿，不自动发布到 GitHub `[待实机核验]`。
 
 ## R08-01 如何写对事不对人、解释原因、并标明 Nit / Optional / FYI 的评论
 

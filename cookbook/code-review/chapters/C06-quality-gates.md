@@ -9,7 +9,7 @@
 
 术语约定：五维质量门（quality gate）是结构化覆盖工具，不是逐条打钩的强制法；吹毛求疵（nit）作为发现类型或评论前缀，不是严重级别（severity）。信任边界（trust boundary）指不可信输入（untrusted input）进入受信任组件的界面，注入（injection）、认证与授权、密钥处理都沿这条边界判断。负载假设（load assumption）指并发数、输入量、峰值与超时预算的来源（实测 / 配置 / 约定 / 假设 / Unknown）。发现类型（finding type）bug / risk / nit 与级别 Blocker / Important / Minor 解耦；合并建议（verdict）只是本地建议，不等于 forge 正式审批（`S26`）。只读审查（read-only review）默认不改代码、不发 Review。
 
-案例与核验约定：本章统一使用「教学虚构」案例 `acme/ledger-api` 的 PR #128「为退款接口增加幂等键」。规格 `docs/refund-idempotency.md` 要求重复请求返回首次结果、不改变单笔退款上限、不修改既有鉴权；BASE `a1b2c3d`，HEAD `f4e5d6a`；改动 `src/refunds/handler.ts`、`src/refunds/store.ts`、`tests/refunds.spec.ts`；示例问题为「唯一约束只在进程内缓存导致并发重复退款」「错误被吞」「缺并发测试」「不可信输入跨越信任边界」。所有行号、命令输出、耗时与并发数都是构造的教学演示。本书未在真实 PR 上做过审查实验、未运行过任何 Skill 或商业产品、未复现论文数字；凡涉及运行扫描器、跑压测 / 基准、复现攻击、自动应用补丁与发布评论的步骤一律标 `[待实机核验]`。
+本章事实例子见「本章 Codex 实例」，取自公开仓库 [openai/codex](https://github.com/openai/codex) 的标签 `rust-v0.172.0`（`3d86e43b075adeba2193ec5c22ac92f55afd82e6`）。Recipe 里若仍标「教学虚构」或出现 `acme/ledger-api`，那是句式演练，不是 Codex 的提交、路径或审查结论。本书未在真实 PR 上做过审查实验、未运行过任何 Skill 或商业产品、未复现论文数字；凡涉及运行扫描器、跑压测 / 基准、复现攻击、自动应用补丁与发布评论的步骤一律标 `[待实机核验]`。
 
 ## 本章 Recipe 导航
 
@@ -20,6 +20,27 @@
 | `R06-03` | 用「无限流量」臆想性能问题、编造耗时 | 负载假设声明句式 + 微优化降级规则 | `S05` `S04` `S09` `S12` |
 
 ---
+
+
+## 本章 Codex 实例
+
+标签 `rust-v0.172.0`。
+
+**R06-02 安全单独走一遍，并写清越过的边界。** [PR #22668](https://github.com/openai/codex/pull/22668)「Wire managed MITM CA trust into child env」合入 [`bca18cba40a601bc462b7079a06ae486e41a3afa`](https://github.com/openai/codex/commit/bca18cba40a601bc462b7079a06ae486e41a3afa)。viyatb-oai 在 `codex-rs/network-proxy/src/proxy.rs` 审查时的第 650 行标了 P1（[评论](https://github.com/openai/codex/pull/22668#discussion_r3312509923)）：
+
+> **[P1] Do not read command CA inputs in the unsandboxed parent**
+>
+> `command/exec` allows `env` overrides, but this method now rebuilds `$CODEX_HOME/proxy/ca-bundle.pem` from those values before the child sandbox is applied. A caller can set `SSL_CERT_FILE` to a UTF-8 file excluded by its filesystem profile and then read its contents through the mounted managed bundle.
+
+当时的 hunk 把 `apply_to_env` 改成会在沙箱生效前折叠 command-level CA。这条评论的审查动作是：把「不可信路径上的文件被父进程读出来」从格式意见里拆出来，单独标级别，并给出最小修法（保持启动时的 bundle 稳定，不要在未沙箱的父进程里读子命令选定的 CA）。P1 是这条评论自己的标记，不是本书的 Blocker。本书没有复现该读取路径 `[待实机核验]`。
+
+**R06-03 性能对着仓库里的真实成本，不编造无限流量。** [PR #63266](https://github.com/openai/codex/pull/63266) 合入 [`14314df0799ce1d02d90c40145b2aa1dbe617ca6`](https://github.com/openai/codex/commit/14314df0799ce1d02d90c40145b2aa1dbe617ca6)。正文写的成本是：
+
+> Discovering project instructions and repository skill directories can require several metadata checks per ancestor directory. Batching those checks reduces remote executor round trips and sandbox helper launches.
+
+审查者要核对的是「每个祖先目录多次 stat、远端执行器往返」这个规模，不是「一百万 QPS」。本书没有重跑这批 metadata 基准 `[待实机核验]`。
+
+**R06-01** 上面两例分别落在安全维和性能维。五维门禁表仍按仓库自己的规范裁剪；不要把某份 Skill 清单套成普遍法律。
 
 ## R06-01 如何用五维质量门做结构化审查，并按仓库真实规范裁剪
 

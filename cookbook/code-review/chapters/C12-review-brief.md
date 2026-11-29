@@ -9,7 +9,7 @@
 
 本章把协作的前提固定为三条：**人在回路（human-in-the-loop）**，AI 输出只是待核验的材料；**只读审查（read-only review）**，默认不改代码、不发布 Review；**合并建议 / 结论（verdict）是本地建议，不等于 forge 上的正式审批**。范围表达统一用三方 diff（three-dot diff，`git diff A...B`）与固定点（fixed point）来钉死 BASE/HEAD，规格轴（spec axis）与工程质量轴（standards / engineering-quality axis）分列，严重级别固定 Blocker / Important / Minor。平台词汇上，本章用 PR 描述 GitHub 侧操作，Google 资料里的 CL（change list）只作概念对照，不把两者的平台动作混用。
 
-> **本章统一教学虚构案例（明确标注，非真实 PR）**：仓库 `acme/ledger-api`，PR #128「为退款接口增加幂等键」；规格 `docs/refund-idempotency.md` 要求「重复请求返回首次结果、不改变单笔退款上限、不修改既有鉴权」；BASE `a1b2c3d`、HEAD `f4e5d6a`；改动 `src/refunds/handler.ts`、`src/refunds/store.ts`、`tests/refunds.spec.ts`；示例问题为「唯一约束只在进程内缓存导致并发重复退款」「错误被吞」「缺并发测试」。该案例及其衍生结论均为**教学虚构**，未在真实 PR 上执行，`[待实机核验]`。
+> 本章事实例子见「本章 Codex 实例」，取自公开仓库 [openai/codex](https://github.com/openai/codex) 的标签 `rust-v0.172.0`（`3d86e43b075adeba2193ec5c22ac92f55afd82e6`）。Recipe 里若仍标「教学虚构」或出现 `acme/ledger-api`，那是句式演练，不是 Codex 的提交、路径或审查结论。未在这些 PR 上重跑 brief 或发起独立审查，`[待实机核验]`。
 
 ## 本章 Recipe 导航
 
@@ -20,6 +20,28 @@
 | `R12-03` | 灌入作者推理与整段会话历史，让 reviewer 复述思路 | 会话历史裁剪清单、给 / 不给对照表、请求句式 | `S01` `S02` `S10` `S16` `S09` |
 
 ---
+
+
+## 本章 Codex 实例
+
+标签 `rust-v0.172.0`。brief 是给下一个审查者的材料，不是作者的聊天记录。
+
+**R12-01 用 PR 正文把目标、不变量、范围和未跑的验证放在一处。** [PR #12252](https://github.com/openai/codex/pull/12252) 合入 [`bb0ac5be70fcef5f418abf77955e96e39add2f30`](https://github.com/openai/codex/commit/bb0ac5be70fcef5f418abf77955e96e39add2f30)，父提交 `264fc444b62cbd6fe438e7bcb601a96830cd5969`。正文同时有 Summary、Why、Follow-ups 和 Validation。Why 写明失败模式：上下文条目在常规 turn 启动前就被持久化，pre-turn compaction 因此带上了还没有新用户消息的 diff。Validation 写明 `just fmt`，并写明**没有**在最后一轮简化之后重跑完整本地测试。填 brief 时：
+
+| 字段 | 这份材料里的值 |
+|---|---|
+| 目标 | 常规 turn 才推进 `reference_context_item`；独立任务不推进；compaction 在替换历史丢掉引用时清空基线 |
+| BASE / HEAD | `264fc444b62cbd6fe438e7bcb601a96830cd5969` / `bb0ac5be70fcef5f418abf77955e96e39add2f30` |
+| 未验证 | 作者写了未重跑完整测试集。本书也未重跑 `[待实机核验]` |
+| 外发 | 该 PR 已是公开仓库上的文本。未公开的 diff 不要照这个习惯贴到外部服务 |
+
+**R12-02 规则短、具体、放在代码旁边。** 标签上 `codex-rs/rollout-trace/AGENTS.md` 来自 [`94fc72960265bcd80b0dbda249dde104cae2bdd3`](https://github.com/openai/codex/commit/94fc72960265bcd80b0dbda249dde104cae2bdd3)（[PR #61199](https://github.com/openai/codex/pull/61199)）。文件正文是：
+
+> Only the exact Codex binary that wrote a diagnostic trace bundle runs its reducer. There is no cross-binary replay compatibility, even between builds with identical version numbers.
+
+旁边的条目要求改 raw event 时同时改 writer、reducer 和 fixture，不要为别的二进制加迁移。这是可判定的规则。`codex-rs/code-mode-host/AGENTS.md`（[`2d1984b9f7a75f9ce40ce414f732288f370fb108`](https://github.com/openai/codex/commit/2d1984b9f7a75f9ce40ce414f732288f370fb108)，[PR #57508](https://github.com/openai/codex/pull/57508)）只有一句测试约束：不要用 timeout 或 sleep 同步测试。格式化和 lint 不在这两份文件里。
+
+**R12-03** #12252 的正文没有粘贴作者的推理过程。审查者拿到的是不变量、diff 范围和未跑项。把整段会话交出去，审查者会复述你的思路。
 
 ## R12-01 如何整理目标、规格、BASE/HEAD、风险与验证命令的上下文包，并且默认不向外发送
 

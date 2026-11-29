@@ -17,13 +17,36 @@
 
 ---
 
-> **本章统一教学虚构案例**（凡出现均标注「教学虚构」，不来自任何真实 PR）：仓库 `acme/ledger-api`，PR #128「为退款接口增加幂等键」；规格 `docs/refund-idempotency.md` 要求重复请求返回首次结果、不改变单笔退款上限、不修改既有鉴权；BASE `a1b2c3d`，HEAD `f4e5d6a`；改动 `src/refunds/handler.ts`、`src/refunds/store.ts`、`tests/refunds.spec.ts`。示例问题：唯一约束只在进程内缓存导致并发重复退款、错误被吞、缺并发测试。本书未在真实 PR 上执行过这些步骤，相关结论一律 `[待实机核验]`；下文凡出现 `acme/ledger-api`、PR #128、上述 BASE / HEAD、文件路径或示例问题，均属本教学虚构案例，不再逐处重复标注。
+> 本章事实例子见「本章 Codex 实例」，取自公开仓库 [openai/codex](https://github.com/openai/codex) 的标签 `rust-v0.172.0`（`3d86e43b075adeba2193ec5c22ac92f55afd82e6`）。Recipe 里若仍标「教学虚构」或出现 `acme/ledger-api`，那是句式演练，不是 Codex 的提交、路径或审查结论。下文若仍出现 `acme/ledger-api` 或 PR #128，是句式演练。本书未在真实 PR 上配置这些触发策略，相关结论一律 `[待实机核验]`。
+
+
+## 本章 Codex 实例
+
+标签 `rust-v0.172.0`。这里只记录 Codex 在这个仓库里实际长什么样，用来对照本章的产品表。不给 Copilot、Claude、Gemini、Bugbot、Codex 打分。
+
+**R15-02 仓库里的审查功能，和 GitHub 上的机器人评论，是两条可见边界。** [`d52a39b307b77e81cd272d08189341d944542b82`](https://github.com/openai/codex/commit/d52a39b307b77e81cd272d08189341d944542b82)（[PR #62489](https://github.com/openai/codex/pull/62489)）「Honor elastic budgets for attached Guardian reviews」。提交说明写：attached review 以前用固定的证据上限，即使配置了弹性预算；精确参数其实放得进预算的工具调用会被拒绝。测试是加一条回归：调用超过固定证据上限时，预算不够就拒绝，放得进就保留原调用。`codex-rs/core/src/guardian/attached_review.rs` 的 diff 把预算传进组装：
+
+```rust
+let action_context = ComposedContext::for_pending_action(
+    action,
+    permissions.as_ref(),
+    config.spawn_config.guardian_context_budgeting(),
+)
+```
+
+同一次改动把 `elastic: None` 换成 `config.spawn_config.guardian_sync_elastic_budget.clone()`。这是产品代码里的审查预算，不是「Codex 审查更准」的评测。
+
+GitHub 侧，[PR #63266](https://github.com/openai/codex/pull/63266) 上 chatgpt-codex-connector 会贴带 `codex-pull-request-review-summary` 标记的摘要评论。那是机器人在 PR 上的输出。本章产品表里的官方能力限制仍然只引用 `Sxx` 已核验文档，不从这条机器人评论外推准确率。
+
+**R15-01** #12334 的作者在自动审查报清洁之后，仍请 joshka-oai 重做人类审查。复审是平台上的请求，不是本地 verdict。本书没有替该 PR 点 Re-request review `[待实机核验]`。
+
+**R15-03** 开源工具、托管产品和已停止新接入的服务，边界仍以本章既有对照表为准。不要把 Guardian review 写成那些工具的替代品。
 
 ## R15-01 如何在手动触发、PR 打开时自动、draft 自动、每次推送自动之间做选择，以及何时请求复审
 
 ### 要解决的问题
 
-团队一开自动审查就把「每次推送自动」当默认，结果每次补提交都重开一屏评论，作者把自动评论当门禁，真正该由人判断的设计与产品影响反而没人看；draft 阶段被低置信意见淹没，或者修复推上去之后从来不请求复审，靠一句「改完了」口头带过。这四种触发时机服务的是不同目的，混在一起会让「高置信问题先处理」与「人类看设计」互相覆盖。做完本 Recipe 能交出一张触发策略决策表（哪种时机、给谁看、谁核验、何时复审）和一段可复制的复审请求句式，并明确「请求复审」是 PR 平台上的操作，不是本地 verdict。
+团队一开自动审查就把「每次推送自动」当默认，结果每次补提交都重开一屏评论，作者把自动评论当门禁，真正该由人判断的设计与产品影响反而没人看；draft 阶段被低置信意见淹没，或者修复推上去之后从来不请求复审，靠一句「改完了」口头带过。这四种触发时机服务的是不同目的，混在一起会让「高置信问题先处理」与「人类看设计」互相覆盖。本 Recipe 交付一张触发策略决策表（哪种时机、给谁看、谁核验、何时复审）和一段可复制的复审请求句式，并明确「请求复审」是 PR 平台上的操作，不是本地 verdict。
 
 ### 适用前提
 
@@ -101,7 +124,7 @@
 
 ### 要解决的问题
 
-团队常把这些产品当成同一类开关：看到 `/code-review` 就以为是同一个入口，把 `.github/copilot-instructions.md`、`AGENTS.md` 与 `.gemini/config.yaml` 混着写，甚至把已下线的消费版形态当成当前默认；对照表最后变成评分表，争论「谁更强」而没有一句可核对的官方事实。入口混淆会直接导致配置写错分支、规则被读错来源，以及把自动产出的 Verdict 当成 forge 上的正式审批。做完本 Recipe 能交出一张只含官方文档事实的产品对照表（能力 / 定制文件 / 官方限制）和一份入口区分核对单，全程不打分、不排名、不写评测数字。
+团队常把这些产品当成同一类开关：看到 `/code-review` 就以为是同一个入口，把 `.github/copilot-instructions.md`、`AGENTS.md` 与 `.gemini/config.yaml` 混着写，甚至把已下线的消费版形态当成当前默认；对照表最后变成评分表，争论「谁更强」而没有一句可核对的官方事实。入口混淆会直接导致配置写错分支、规则被读错来源，以及把自动产出的 Verdict 当成 forge 上的正式审批。本 Recipe 交付一张只含官方文档事实的产品对照表（能力 / 定制文件 / 官方限制）和一份入口区分核对单，全程不打分、不排名、不写评测数字。
 
 ### 适用前提
 
@@ -189,7 +212,7 @@
 
 ### 要解决的问题
 
-把「开源 PR-Agent」当成 Qodo 免费托管档去申请额度，或把 Amazon CodeGuru Reviewer 写进新项目接入清单，等真正配置时才发现已经不能新建关联；把 CodeRabbit 文档首页的宣传语写成实测效果，把论文里的拒评率当成产品结论，选型记录于是变成一堆不可核对的形容词。这些错误的共同点是把「形态」看错了：开源项目、托管产品、官方插件仓、已限制新接入的服务是四类不同对象。做完本 Recipe 能交出一份工具选用记录模板（含形态、许可、能否新接入、官方限制、核验状态）和一张边界核对单，把三类对象分开写清楚。
+把「开源 PR-Agent」当成 Qodo 免费托管档去申请额度，或把 Amazon CodeGuru Reviewer 写进新项目接入清单，等真正配置时才发现已经不能新建关联；把 CodeRabbit 文档首页的宣传语写成实测效果，把论文里的拒评率当成产品结论，选型记录于是变成一堆不可核对的形容词。这些错误的共同点是把「形态」看错了：开源项目、托管产品、官方插件仓、已限制新接入的服务是四类不同对象。本 Recipe 交付一份工具选用记录模板（含形态、许可、能否新接入、官方限制、核验状态）和一张边界核对单，把三类对象分开写清楚。
 
 ### 适用前提
 

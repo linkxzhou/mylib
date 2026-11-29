@@ -9,7 +9,7 @@
 
 术语约定：三方 diff（three-dot diff，`git diff A...B`）相对 merge-base，与两点 diff（two-dot diff，`git diff A..B`）的「两个端点快照之差」不是一回事，先说清比较语义再动手。固定点（fixed point）是 `S01` 中与 `HEAD` 比较的提交 / 分支 / 标签。规格轴（spec axis）与规范轴 / 工程质量轴（standards / engineering-quality axis）在全章分列，不用「规范」二字同时指代两件事。上下文包（review brief，context pack）是交给独立 reviewer 的最小输入，默认不外发。过度纠正（overcorrection）指尤其在「是否符合需求」上把正确实现判成不合格；只读审查（read-only review）默认不改代码、不发 Review。合并建议（verdict）只是本地建议，不等于在代码托管平台（forge）上完成正式审批（`S26`）。
 
-案例与核验约定：本章统一使用「教学虚构」案例 `acme/ledger-api` 的 PR #128「为退款接口增加幂等键」。规格 `docs/refund-idempotency.md` 要求重复请求返回首次结果、不改变单笔退款上限、不修改既有鉴权；BASE `a1b2c3d`，HEAD `f4e5d6a`；改动 `src/refunds/handler.ts`、`src/refunds/store.ts`、`tests/refunds.spec.ts`；示例问题为「唯一约束只在进程内缓存导致并发重复退款」「错误被吞」「缺并发测试」「不可信输入跨越信任边界」。所有行号、命令输出与耗时都是构造的教学演示。本书未在真实 PR 上做过审查实验、未运行过任何 Skill 或商业产品、未复现论文数字；凡涉及解析 ref、跑 `git diff`、发起并行子代理、运行测试与发布评论的步骤一律标 `[待实机核验]`。
+本章事实例子见「本章 Codex 实例」，取自公开仓库 [openai/codex](https://github.com/openai/codex) 的标签 `rust-v0.172.0`（`3d86e43b075adeba2193ec5c22ac92f55afd82e6`）。Recipe 里若仍标「教学虚构」或出现 `acme/ledger-api`，那是句式演练，不是 Codex 的提交、路径或审查结论。本书未在真实 PR 上做过审查实验、未运行过任何 Skill 或商业产品、未复现论文数字；凡涉及解析 ref、跑 `git diff`、发起并行子代理、运行测试与发布评论的步骤一律标 `[待实机核验]`。
 
 ## 本章 Recipe 导航
 
@@ -20,6 +20,38 @@
 | `R05-03` | 规格缺失时凭猜测补需求、把正确实现判成不合格 | 无规格时的处理协议（跳过 / 追问 / 暂缓） | `S01` `S09` `S43` `S05` |
 
 ---
+
+
+## 本章 Codex 实例
+
+标签 `rust-v0.172.0`。[PR #12252](https://github.com/openai/codex/pull/12252)「Fix compaction context reinjection and model baselines」合入 [`bb0ac5be70fcef5f418abf77955e96e39add2f30`](https://github.com/openai/codex/commit/bb0ac5be70fcef5f418abf77955e96e39add2f30)，父提交 `264fc444b62cbd6fe438e7bcb601a96830cd5969`。
+
+**R05-01 先钉父提交和合入提交。** 这是 squash 到 main 的单父提交，所以：
+
+```bash
+git diff 264fc444b62cbd6fe438e7bcb601a96830cd5969...bb0ac5be70fcef5f418abf77955e96e39add2f30
+git diff 264fc444b62cbd6fe438e7bcb601a96830cd5969 bb0ac5be70fcef5f418abf77955e96e39add2f30
+```
+
+在该标签上给出同一份补丁。三方 diff 相对 merge-base 的差别，要在分支自己还有历史时才看得到。不要把这次 squash 说成「三方 diff 抓到了两点 diff 漏掉的提交」。本书没有在读者机器上重跑这两条命令 `[待实机核验]`。
+
+**R05-02 规格轴和规范轴分开。** PR 正文把要守的行为写成了不变量：
+
+> - regular turns persist model-visible context diffs/full reinjection and update the `reference_context_item`
+> - standalone tasks do not advance those regular-turn baselines
+> - compaction clears the baseline when replacement history may have stripped the referenced context diffs
+
+这是规格轴：compaction 不得把后续 turn 的上下文注入弄丢或重复注入。同一 PR 里，pakrym-oai 对 `codex-rs/core/src/state/session.rs` 审查时的第 80 行只问（[评论](https://github.com/openai/codex/pull/12252#discussion_r2834107302)）：
+
+> nit: Is this a useful comment?
+
+对应 hunk 是一条新的文档注释：`/// Storage-only setter for the reference context snapshot.` 这是规范轴上的 nit，不是「上下文没有按规格重新注入」。两轴可以出现在同一 PR，不能合成一条「这段不行」。
+
+**R05-03 作者没有把猜测写成规格。** 正文的 Follow-ups 把 rollback baseline、personality spec 等写成了未做项。Validation 里有一句必须留着的边界：
+
+> I did **not** rerun the full local test suite after the latest resume-lookup / rollout-persistence simplifications
+
+未跑的验证保持未跑，不升格成「规格已验收」。
 
 ## R05-01 如何钉死 BASE / HEAD（或固定点）并用三方 diff 确定审查范围
 

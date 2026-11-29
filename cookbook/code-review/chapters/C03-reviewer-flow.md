@@ -7,7 +7,7 @@
 
 按稳定顺序看一份 diff，控制时长与范围，并在改动过大时要求拆分而不是硬审到底。「花费控制」在这里是三层意思：把注意力按「意图 → 正确性与回归 → 风险 → 可维护性」排序，把范围钉在本次改动而不是全库历史债务，以及承认「太大」本身就是合法的拒审理由。本章建立的是人工审查纪律，AI / Skill 只作为可选加速器；本书未对任何真实 PR 做过审查实验，也未运行任何 Skill 或商业产品。
 
-本章 3 个 Recipe 沿用 `C01` 的**教学虚构**案例：仓库 `acme/ledger-api`，PR #128「为退款接口增加幂等键」；规格 `docs/refund-idempotency.md` 要求「重复请求返回首次结果、不改变单笔退款上限、不修改既有鉴权」；BASE `a1b2c3d`、HEAD `f4e5d6a`；改动文件 `src/refunds/handler.ts`、`src/refunds/store.ts`、`tests/refunds.spec.ts`；预设示例问题为「唯一约束只在进程内缓存导致并发重复退款」「错误被吞」「缺并发测试」。**该案例为教学虚构，所有行号、`git diff` 输出、命令执行结果、耗时与发现条数均为构造的教学演示，不是实测结果**；凡涉及实跑的步骤一律标 `[待实机核验]`。范围约定：三方 diff（three-dot diff）统一写作 `git diff A...B`，即相对 merge-base 比较 BASE 与 HEAD；`C05` 会专门处理「钉死 BASE / HEAD」，本章只按既定范围走查，不混入 Gerrit 与 GitHub 的平台操作。
+本章事实例子见「本章 Codex 实例」，取自公开仓库 [openai/codex](https://github.com/openai/codex) 的标签 `rust-v0.172.0`（`3d86e43b075adeba2193ec5c22ac92f55afd82e6`）。Recipe 里若仍标「教学虚构」或出现 `acme/ledger-api`，那是句式演练，不是 Codex 的提交、路径或审查结论。范围约定：三方 diff（three-dot diff）统一写作 `git diff A...B`，即相对 merge-base 比较 BASE 与 HEAD；`C05` 会专门处理「钉死 BASE / HEAD」，本章只按既定范围走查，不混入 Gerrit 与 GitHub 的平台操作。涉及实跑的步骤仍标 `[待实机核验]`。
 
 ## 本章 Recipe 导航
 
@@ -19,11 +19,34 @@
 
 ---
 
+
+## 本章 Codex 实例
+
+标签 `rust-v0.172.0`。
+
+**R03-01 先看意图，没看完就停。** [PR #12334](https://github.com/openai/codex/pull/12334)「feat(tui): add /title terminal title configuration」合入 [`60cd0cf75eb29798c71bdfd80f1625e69a26d58d`](https://github.com/openai/codex/commit/60cd0cf75eb29798c71bdfd80f1625e69a26d58d)，GitHub 记录 +1867 / −294、17 个文件。joshka-oai 的[审查意见](https://github.com/openai/codex/pull/12334#pullrequestreview-3879346880)是：
+
+> Incomplete review - I still need to review chatwidget.rs in more detail, but if you agree to extract the new code to another module, then it's possible that would be worth reviewing after that change.
+
+他没有用「没看完」冒充批准。顺序是：先承认 `chatwidget.rs` 还没读完，再给出让下一轮审得动的切法。本书没有重做这轮审查 `[待实机核验]`。
+
+**R03-02 范围里只留本意图。** [PR #18077](https://github.com/openai/codex/pull/18077) 上，etraut-openai 对 `codex-rs/tui/src/chatwidget.rs` 审查时的第 1066 行写（[评论](https://github.com/openai/codex/pull/18077#discussion_r3106007923)）：
+
+> There are a bunch of changes in this file that look like they may be unrelated to the goal TUI support. I wonder if they crept in during a merge from main? Please review all of the changes in this file and make sure that they're all in service of the TUI goal support. If not, remove them.
+
+这是范围边界：先把「像是从 main 混进来的无关 diff」单独点出来，要求作者自己剔除，而不是在本 PR 里把历史债务一起审完。作者的回复（[discussion_r3106059459](https://github.com/openai/codex/pull/18077#discussion_r3106059459)）是另一件事，不要和上面的要求混成「已经删掉了」：
+
+> [codex] Audited the remaining `chatwidget.rs` diff against the #18076 base and the branch commits. I did not find merge-from-main drift.
+
+他接着说明，大段不明显的 diff 是 queued/rejected 消息历史，并在 `adf52598e4` 里补了注释。`adf52598e4` 不在 `rust-v0.172.0` 的历史上。同一 PR 里，他对 `codex-rs/tui/src/app/app_server_adapter.rs` 审查时第 350 行要求撤销一处只挪位置的改动；回复写 “Agreed. Reverted this ordering-only hunk in adf52598e4”。标签上能核对的合入提交是 `f1c963d77eabe02b0ebb26bea1d117ca14ffed9c`。
+
+**R03-03 太大或不对片就拒审，并告诉对方切哪里。** joshka-oai 的句子已经是可用的拒审模板：未完成的文件、建议抽出的模块、抽出之后才值得再审。不要只回「太大了」。
+
 ## R03-01 如何按“意图 → 正确性与回归 → 风险 → 可维护性”的顺序审查一次 diff
 
 ### 要解决的问题
 
-审查者打开文件就从第一行逐行抠语法和命名，读到一半才发现「这个改动根本不该这么做」或「我把意图理解反了」，前面所有细看全部作废。另一种失败是顺序反过来：先攒了一堆 nit，才想起要看行为是否回归，结果注意力预算已经花光，最该看的并发与错误路径草草带过。还有人四步都「做了」，但没有留下任何可复核的记录，复审时只能从头再来。做完本 Recipe，读者能交出一张「审查顺序卡片」：四个阶段各有进入条件、必看项、产出物、以及「何时停下或升级」，让一次 diff 的走查稳定、可重复、可交接，而不是凭当天状态随机发挥。
+审查者打开文件就从第一行逐行抠语法和命名，读到一半才发现「这个改动根本不该这么做」或「我把意图理解反了」，前面所有细看全部作废。另一种失败是顺序反过来：先攒了一堆 nit，才想起要看行为是否回归，结果注意力预算已经花光，最该看的并发与错误路径草草带过。还有人四步都「做了」，但没有留下任何可复核的记录，复审时只能从头再来。本 Recipe 交出一张「审查顺序卡片」：四个阶段各有进入条件、必看项、产出物、以及「何时停下或升级」，让一次 diff 的走查稳定、可重复、可交接，而不是凭当天状态随机发挥。
 
 ### 适用前提
 
@@ -93,7 +116,7 @@
 
 ### 要解决的问题
 
-审查者顺着 diff 去读调用方，一路上发现「这段早就该重构」「那个命名从三年前就不对」「这里还缺一堆测试」，于是把它们全写进本次审查，要求作者在当前 PR 里一并修完。结果很具体：范围蔓延（scope creep），PR 越改越大，本次真正的回归被淹没，作者与审查者反复争「这算不算本次引入」，拆分成果（`C02`）被一次清算抵消。反过来也有一种失败：为了「不越界」，连「本次改动确实暴露了旧代码的一个真实风险」都不敢提。做完本 Recipe，读者能交出一份「范围边界声明模板」，把「本次必审 / 本次相关但仅记录 / 明确排除」三类写清，让审查范围成为一句可引用的声明，而不是每次靠默契。
+审查者顺着 diff 去读调用方，一路上发现「这段早就该重构」「那个命名从三年前就不对」「这里还缺一堆测试」，于是把它们全写进本次审查，要求作者在当前 PR 里一并修完。结果很具体：范围蔓延（scope creep），PR 越改越大，本次真正的回归被淹没，作者与审查者反复争「这算不算本次引入」，拆分成果（`C02`）被一次清算抵消。反过来也有一种失败：为了「不越界」，连「本次改动确实暴露了旧代码的一个真实风险」都不敢提。本 Recipe 交出一份「范围边界声明模板」，把「本次必审 / 本次相关但仅记录 / 明确排除」三类写清，让审查范围成为一句可引用的声明，而不是每次靠默契。
 
 ### 适用前提
 
@@ -169,7 +192,7 @@
 
 ### 要解决的问题
 
-审查者面对一个上千行、混了多个意图的 PR，硬着头皮「审到底」，结果既慢又漏，最后常常退化成橡皮图章（rubber stamp）；另一种失败是只回一句「太大了」，作者不知道该切哪里、按什么顺序发，往返几轮还在原地。还有人把「太大」当成主观抱怨，觉得「没细看就没资格拒」，于是被迫在过载状态下给出本不该给的结论。做完本 Recipe，读者能交出一份「过大 PR 回复模板」：说清「只因为改动太大也可以拒绝」，附上可执行的、按依赖顺序的拆分建议，并诚实写明「未对正确性下结论」，而不是假装看过。
+审查者面对一个上千行、混了多个意图的 PR，硬着头皮「审到底」，结果既慢又漏，最后常常退化成橡皮图章（rubber stamp）；另一种失败是只回一句「太大了」，作者不知道该切哪里、按什么顺序发，往返几轮还在原地。还有人把「太大」当成主观抱怨，觉得「没细看就没资格拒」，于是被迫在过载状态下给出本不该给的结论。本 Recipe 交出一份「过大 PR 回复模板」：说清「只因为改动太大也可以拒绝」，附上可执行的、按依赖顺序的拆分建议，并诚实写明「未对正确性下结论」，而不是假装看过。
 
 ### 适用前提
 

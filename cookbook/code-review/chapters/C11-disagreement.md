@@ -9,7 +9,7 @@
 
 术语约定：橡皮图章（rubber stamp）指未真正阅读就批准，一句 "LGTM" 单独成评是它的典型形态；附和（sycophancy）指未核实就照单全收，过度纠正（overcorrection）指为维护立场或迎合意见把本来符合规格的实现判成不合格。严重级别（severity）仍固定 **Blocker / Important / Minor**；发现类型（finding type）bug / risk / nit 与之解耦，`nit` 不是级别。合并建议（verdict）是本地建议，不等于 forge 上的正式审批（`S26`）。变更列表（change list，CL）用于 Google 资料语境、拉取请求（pull request，PR）用于平台操作语境，二者不混用。
 
-案例与核验约定：本章沿用「教学虚构」仓库 `acme/ledger-api` 的 PR #128「为退款接口增加幂等键」；规格 `docs/refund-idempotency.md` 要求重复请求返回首次结果、不改变单笔退款上限、不修改既有鉴权；BASE `a1b2c3d`，HEAD `f4e5d6a`；改动 `src/refunds/handler.ts`、`src/refunds/store.ts`、`tests/refunds.spec.ts`；示例审查意见「把进程内缓存换成分布式锁」「这里该抽一个通用幂等框架」「重复请求会重复退款」。所有行号、命令输出与耗时都是构造的教学演示。本书未在真实 PR 上做过审查实验、未运行过任何 Skill 或商业产品、未复现论文数字；`S37` 只引用其作为 2024 年审查专题书的书目级贡献，**不编造章节名、不摘录受版权保护的正文**；涉及复现、CI 或平台操作的步骤一律标 `[待实机核验]`。
+本章事实例子见「本章 Codex 实例」，取自公开仓库 [openai/codex](https://github.com/openai/codex) 的标签 `rust-v0.172.0`（`3d86e43b075adeba2193ec5c22ac92f55afd82e6`）。Recipe 里若仍标「教学虚构」或出现 `acme/ledger-api`，那是句式演练，不是 Codex 的提交、路径或审查结论。本书未在真实 PR 上做过审查实验、未运行过任何 Skill 或商业产品、未复现论文数字；`S37` 只引用其作为 2024 年审查专题书的书目级贡献，**不编造章节名、不摘录受版权保护的正文**；涉及复现、CI 或平台操作的步骤一律标 `[待实机核验]`。
 
 ## 本章 Recipe 导航
 
@@ -21,11 +21,36 @@
 
 ---
 
+
+## 本章 Codex 实例
+
+标签 `rust-v0.172.0`。
+
+**R11-01 风格回到已有约定。** bolinfest 在 [PR #6467](https://github.com/openai/codex/pull/6467) 没有争论「我更喜欢 camelCase」，而是指向 V2 协议（[评论](https://github.com/openai/codex/pull/6467#discussion_r2512444488)）：
+
+> FYI, we are using `"camelCase"` throughout the V2 protocol for `codex app-server`, so let's follow suit here.
+
+收束句可以写成：命名以 app-server V2 的 camelCase 为准，本条是 FYI，不升级成行为缺陷。仓库里没有这份约定时，不要用资历补一份。
+
+**R11-02 技术反驳带结构，不带职位。** [PR #7769](https://github.com/openai/codex/pull/7769)「make `model` optional in config」合入 [`cb9a189857c881b04520f8636492795a473eaf7d`](https://github.com/openai/codex/commit/cb9a189857c881b04520f8636492795a473eaf7d)。pakrym-oai 的[审查](https://github.com/openai/codex/pull/7769#pullrequestreview-3558458119)是 CHANGES_REQUESTED：
+
+> I think having a separate default_model method on models manager is a footgun.
+>
+> Models manager should have 3 methods:
+> async list_models
+> async get_model(requested_model: Optional<...>)
+>
+> both of which should async block on manager waiting for models to get loaded.
+
+主张是「单独的 `default_model` 是脚枪」，证据是调用点会绕过统一的加载等待，建议是三个方法的形状。这是「主张 - 证据 - 影响 - 建议」，不是「按我说的改」。本书没有重读当时 models manager 的全部调用点 `[待实机核验]`。
+
+**R11-03 正向评论要有行为和原因。** fcoury-oai 在 [PR #18077](https://github.com/openai/codex/pull/18077) 的[审查](https://github.com/openai/codex/pull/18077#pullrequestreview-4155514503)里先写他跑过的两条路径：开放式 goal 能完成；token budget 会显示用量，并在未达成时给出预期值和实际值。然后才写 “The code looks very good”。可迁移的部分是前两句测试观察；单独的 “looks very good” 不能当批准，他自己也把状态留在 CHANGES_REQUESTED，并把可发现性标成 “not showstoppers”。
+
 ## R11-01 当争议只是风格或个人口味时，如何回到仓库规范并迅速收束
 
 ### 要解决的问题
 
-审查线程在命名、换行、要不要抽一个三行函数上往返五六轮，真正的规格兑现与边界回归反而没人看。审查者把"我更喜欢这样"包装成 Blocker，作者因对方坚持就附和（sycophancy）改来改去，最后两人都忘了改动原本要解决的问题。仓库里明明有格式化配置，争论却只在审查工具里进行，配置没有任何痕迹；仓库里没有规范时，则由谁资历深谁说了算。做完本 Recipe 应交付一份**收束风格争议的回复模板**：三种情形（有规范且已被工具覆盖 / 有规范但需手动 / 当前无规范）各有一句可直接粘贴的回复，并标明必须引用的规范文件名与条目。
+审查线程在命名、换行、要不要抽一个三行函数上往返五六轮，真正的规格兑现与边界回归反而没人看。审查者把"我更喜欢这样"包装成 Blocker，作者因对方坚持就附和（sycophancy）改来改去，最后两人都忘了改动原本要解决的问题。仓库里明明有格式化配置，争论却只在审查工具里进行，配置没有任何痕迹；仓库里没有规范时，则由谁资历深谁说了算。本 Recipe 交付一份**收束风格争议的回复模板**：三种情形（有规范且已被工具覆盖 / 有规范但需手动 / 当前无规范）各有一句可直接粘贴的回复，并标明必须引用的规范文件名与条目。
 
 ### 适用前提
 
@@ -108,7 +133,7 @@
 
 ### 要解决的问题
 
-技术分歧一旦缺证据，很快就滑向"你不懂这套系统""按我说的改"或反过来"我先改了再说"。只给结论不给路径的反驳无法复核，用职位或资历压人的反驳无法证伪，而另一端的过度纠正（overcorrection）同样危险：为维护先前立场拒绝对方给出的反例，或为迎合意见把符合规格的实现改坏。在「教学虚构」的 PR #128 上，「重复请求会重复退款」若只回一句"不会的"，审查者仍不知道幂等键与事务内唯一约束挡在哪一行。做完本 Recipe 应交付一个可复制的**反驳结构「主张 - 证据 - 影响 - 建议」**：四段各要填什么、哪些字段必须有证据、以及一条填好的完整示例。
+技术分歧一旦缺证据，很快就滑向"你不懂这套系统""按我说的改"或反过来"我先改了再说"。只给结论不给路径的反驳无法复核，用职位或资历压人的反驳无法证伪，而另一端的过度纠正（overcorrection）同样危险：为维护先前立场拒绝对方给出的反例，或为迎合意见把符合规格的实现改坏。在「教学虚构」的 PR #128 上，「重复请求会重复退款」若只回一句"不会的"，审查者仍不知道幂等键与事务内唯一约束挡在哪一行。本 Recipe 交付一个可复制的**反驳结构「主张 - 证据 - 影响 - 建议」**：四段各要填什么、哪些字段必须有证据、以及一条填好的完整示例。
 
 ### 适用前提
 
@@ -207,7 +232,7 @@
 
 ### 要解决的问题
 
-审查只剩挑错时，作者把每次 PR 当成审判，知识传递这一层收益被丢掉；反向的失败是用一句 "LGTM" 单独成评，或"写得不错，但是……"把夸奖当缓冲垫，实际是没真正读过就批准——橡皮图章（rubber stamp）。更常见的是夸得空泛："思路清晰""这块写得漂亮"，却说不出哪一行好、为什么好，别人无法复用这个判断；或把优点归因于个人天赋，团队学不到方法。做完本 Recipe 应交付一套**正向评论示例规则**：规则条款 + 可直接粘贴的示例 + 坏/好对照，每条正向评论都必须有位置、原因与可迁移的依据。
+审查只剩挑错时，作者把每次 PR 当成审判，知识传递这一层收益被丢掉；反向的失败是用一句 "LGTM" 单独成评，或"写得不错，但是……"把夸奖当缓冲垫，实际是没真正读过就批准——橡皮图章（rubber stamp）。更常见的是夸得空泛："思路清晰""这块写得漂亮"，却说不出哪一行好、为什么好，别人无法复用这个判断；或把优点归因于个人天赋，团队学不到方法。本 Recipe 交付一套**正向评论示例规则**：规则条款 + 可直接粘贴的示例 + 坏/好对照，每条正向评论都必须有位置、原因与可迁移的依据。
 
 ### 适用前提
 
